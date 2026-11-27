@@ -54,3 +54,14 @@ test('tema claro continua após a troca de página', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(await page.evaluate(() => window.__themes.includes('dark'))).toBe(false);
 });
+
+for (const theme of ['dark', 'light']) {
+  for (const [url, selector] of [['/404.html', '.error-btn.primary'], ['/en/', '.portal-cta-btn.primary']]) {
+    test(`botão preenchido legível em ${url} no tema ${theme}`, async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem('onlinebiblia-theme', value), theme);
+      await page.goto(url);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      expect(await contrast(page.locator(selector))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+}

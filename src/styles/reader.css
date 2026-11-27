@@ -21,8 +21,8 @@ html:has([data-reader]) {
   user-select: none;
 }
 .rd button { color: inherit; }
-.rd :is(button, .rd-version, .rd-chapnav a, .rd-next) { transition: transform var(--dur-press) var(--ease-out); }
-.rd :is(button, .rd-version, .rd-chapnav a, .rd-next):active { transform: scale(0.97); }
+.rd :is(button, .rd-version, .rd-chapnav a, .rd-next, .rd-chapters li a, .rd-grid a, .rd-goto) { transition: transform var(--dur-press) var(--ease-out); }
+.rd :is(button, .rd-version, .rd-chapnav a, .rd-next, .rd-chapters li a, .rd-grid a, .rd-goto):active { transform: scale(0.97); }
 
 .rd-skip {
   position: fixed;
@@ -330,7 +330,7 @@ body:has([data-reader]) .site-footer [hidden] { display: none; }
     pointer-events: none;
     transform: none;
   }
-  .rd :is(button, .rd-version, .rd-chapnav a, .rd-next):active { transform: none; }
+  .rd :is(button, .rd-version, .rd-chapnav a, .rd-next, .rd-chapters li a, .rd-grid a, .rd-goto):active { transform: none; }
   :root[data-rd-nav]:not([data-rd-nav='instant'])::view-transition-old(root) { animation-name: rd-fade-out; }
   :root[data-rd-nav]:not([data-rd-nav='instant'])::view-transition-new(root) { animation-name: rd-fade-in; }
 }

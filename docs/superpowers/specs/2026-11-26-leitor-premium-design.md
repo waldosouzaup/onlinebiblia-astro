@@ -1,7 +1,7 @@
 # Leitor premium: fundações e página de leitura
 
 Data: 26/11/2026
-Estado: aguardando revisão
+Estado: implementado no ramo `redesign/leitor`, aguardando teste em aparelho real
 Ramo: `redesign/leitor`
 
 ## 1. Objetivo
@@ -146,7 +146,7 @@ No primeiro e no último capítulo da Bíblia, a seta sem destino fica desativad
 - `Shift` + clique seleciona o intervalo desde o último versículo escolhido.
 - Limite de 10, como hoje, com aviso. Um intervalo maior é cortado no limite.
 - Com seleção ativa, a **barra de seleção** mostra a referência, Copiar, Compartilhar e fechar. No celular ocupa o lugar da barra inferior; no computador flutua embaixo, ao centro.
-- O endereço guarda o primeiro selecionado (`#verse-N`). Quem chega por esse link vê o versículo destacado e centralizado.
+- O endereço guarda o primeiro selecionado (`#verse-N`). Quem chega por esse link vê o versículo destacado, a 40% da altura da tela.
 - Versículo sem texto aparece com "Versículo não incluído nesta tradução" ou "Verse not included in this translation", sem seleção e fora das cópias. Hoje são 16, todos na NIV.
 
 ### Copiar e compartilhar

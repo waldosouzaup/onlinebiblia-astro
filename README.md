@@ -140,13 +140,16 @@ Ao trocar os JSONs de demonstração, configure `"isDemo": false`. O rótulo `ve
 ```text
 src/
   components/SiteHeader.astro
+  components/reader/          marcação do leitor de capítulos
   layouts/BaseLayout.astro
+  lib/                        dados, referências e textos do leitor
   pages/index.astro
   pages/concordancia.astro
-  scripts/reader.js
+  scripts/reader/             comportamento do leitor
   scripts/concordance.js
   scripts/theme.js
-  styles/global.css
+  styles/                     tokens, fontes, leitor e demais páginas
+integrations/sw-precache.js   lista de arquivos para uso offline
 public/data/
   bible-pt.json
   bible-en.json
@@ -159,3 +162,14 @@ public/data/
 - Use apenas textos bíblicos e recursos cujo uso e distribuição estejam autorizados para o seu projeto.
 - O devocional e os temas de demonstração devem ser revisados e substituídos pelo conteúdo editorial definitivo.
 - Se os arquivos JSON forem muito grandes, considere dividi-los por livro/capítulo e carregar os dados sob demanda, preservando a mesma API de navegação.
+
+## Testes
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | Testes das funções puras (`node --test`) |
+| `npm run test:e2e` | Compila e testa no navegador com Playwright |
+| `npm run test:seo` | Compara o SEO dos capítulos com `tests/seo/baseline.json` |
+| `npm run seo:baseline` | Gera essa referência a partir do estado atual |
+
+Antes do primeiro `test:e2e`: `npx playwright install chromium webkit`. Para o aparelho real, siga [docs/teste-no-celular.md](docs/teste-no-celular.md).

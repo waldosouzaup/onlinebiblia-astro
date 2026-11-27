@@ -134,3 +134,32 @@ test('no celular a folha fecha arrastando', async ({ page }, testInfo) => {
   });
   await expect(picker(page)).toBeHidden();
 });
+
+test('capítulos do seletor respondem ao pressionar', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'basta o mouse');
+  await openReader(page, '/biblia/salmos/23/');
+  await page.locator('.rd-title-num').click();
+  const chapter = page.locator('[data-picker-chapters] a').first();
+  await page.waitForTimeout(400);
+  await chapter.hover();
+  await page.mouse.down();
+  await expect(chapter).toHaveCSS('transform', 'matrix(0.97, 0, 0, 0.97, 0, 0)');
+});
+
+test('um segundo dedo não rouba o arraste da folha', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'desktop', 'só no celular');
+  await openReader(page, '/biblia/salmos/23/');
+  await page.locator('.rd-title-book').click();
+  await page.waitForTimeout(400);
+  const transform = await page.locator('[data-sheet="picker"] .rd-sheet-handle').evaluate((handle) => {
+    const y = handle.getBoundingClientRect().y + 5;
+    const send = (type, pointerId, clientY) =>
+      handle.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId, pointerType: 'touch', clientX: 100, clientY }));
+    send('pointerdown', 3, y);
+    send('pointermove', 3, y + 40);
+    send('pointerdown', 4, y + 200);
+    send('pointermove', 3, y + 60);
+    return handle.closest('dialog').style.transform;
+  });
+  expect(transform).toBe('translateY(60px)');
+});

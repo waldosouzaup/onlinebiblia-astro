@@ -57,7 +57,8 @@ export function initSheets({ root, signal }) {
       'pointerdown',
       (event) => {
         const handle = event.target.closest('[data-sheet-drag]');
-        if (!compact.matches || !handle || event.target.closest('button, a, input')) return;
+        // Um segundo dedo não assume um arraste em andamento.
+        if (drag || !compact.matches || !handle || event.target.closest('button, a, input')) return;
         drag = { id: event.pointerId, y: event.clientY, time: event.timeStamp, distance: 0 };
         try { handle.setPointerCapture(event.pointerId); } catch { /* ponteiro sintético */ }
         dialog.setAttribute('data-dragging', '');

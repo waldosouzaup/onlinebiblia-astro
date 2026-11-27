@@ -73,7 +73,7 @@ Precisa vir antes de qualquer mudança visual, porque a referência de SEO é ge
   - Em `tests/e2e/helpers.js`: `openReader(page, url)`, `ready(page)`, `stubClipboard(page)`, `copied(page): Promise<string|undefined>`, `swipe(page, { from, to, y, duration })`.
   - Comandos `npm test`, `npm run test:e2e`, `npm run seo:baseline`, `npm run test:seo`.
 
-- [ ] **Step 1: Instalar o Playwright**
+- [x] **Step 1: Instalar o Playwright**
 
 ```bash
 npm install --save-dev @playwright/test@1.65.1
@@ -82,7 +82,7 @@ npx playwright install chromium webkit
 
 Se o WebKit pedir bibliotecas do sistema, **não** use `sudo` sem autorização. Anote a mensagem, siga com `--project=desktop --project=celular` e informe ao usuário no fim: o WebKit não conta como aprovado.
 
-- [ ] **Step 2: Scripts no `package.json`**
+- [x] **Step 2: Scripts no `package.json`**
 
 Substituir o bloco `scripts`:
 
@@ -99,7 +99,7 @@ Substituir o bloco `scripts`:
   },
 ```
 
-- [ ] **Step 3: Ignorar artefatos de teste**
+- [x] **Step 3: Ignorar artefatos de teste**
 
 Acrescentar ao fim de `.gitignore`:
 
@@ -111,7 +111,7 @@ playwright-report/
 tests/seo/baseline.json
 ```
 
-- [ ] **Step 4: Servidor estático de teste**
+- [x] **Step 4: Servidor estático de teste**
 
 `tests/e2e/static-server.js` (imita o Netlify: redireciona diretório sem barra e entrega `404.html`; pode ser desligado no teste offline):
 
@@ -171,7 +171,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 }
 ```
 
-- [ ] **Step 5: Configuração do Playwright**
+- [x] **Step 5: Configuração do Playwright**
 
 `playwright.config.js`:
 
@@ -199,7 +199,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 6: Auxiliares dos testes**
+- [x] **Step 6: Auxiliares dos testes**
 
 `tests/e2e/helpers.js`:
 
@@ -259,7 +259,7 @@ export async function swipe(page, { from, to, y = 450, duration = 200 }) {
 }
 ```
 
-- [ ] **Step 7: Teste de fumaça**
+- [x] **Step 7: Teste de fumaça**
 
 `tests/e2e/smoke.spec.js`:
 
@@ -274,12 +274,12 @@ test('o capítulo abre nos dois idiomas', async ({ page }) => {
 });
 ```
 
-- [ ] **Step 8: Rodar o teste de fumaça**
+- [x] **Step 8: Rodar o teste de fumaça**
 
 Run: `npm run test:e2e`
 Expected: PASS em `desktop`, `celular` e `iphone`.
 
-- [ ] **Step 9: Verificador de SEO**
+- [x] **Step 9: Verificador de SEO**
 
 `tests/seo/seo-check.js`:
 
@@ -359,7 +359,7 @@ if (mode === 'snapshot') {
 }
 ```
 
-- [ ] **Step 10: Gerar a referência e conferir**
+- [x] **Step 10: Gerar a referência e conferir**
 
 Run: `npm run seo:baseline`
 Expected: `Referência salva: 2516 páginas, 2378 capítulos.`
@@ -369,7 +369,7 @@ Expected: `SEO preservado em 2378 capítulos (2516 páginas).`
 
 Se `tests/seo/baseline.json` for perdido depois da Tarefa 5, regenere a partir do commit `9c048a1` em um `git worktree` temporário e copie o arquivo.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add package.json package-lock.json .gitignore playwright.config.js tests
@@ -401,7 +401,7 @@ git commit -m "test: ambiente de testes e referencia de SEO" -m "Co-Authored-By:
   - `withLink(text, url): string`
   - `buildChapterText({ book, chapter, version, verses }): string`
 
-- [ ] **Step 1: Testes de referência (vão falhar)**
+- [x] **Step 1: Testes de referência (vão falhar)**
 
 `tests/unit/reference.test.js`:
 
@@ -480,7 +480,7 @@ test('filtro de livros ignora acentos e respeita o testamento', () => {
 });
 ```
 
-- [ ] **Step 2: Testes de cópia (vão falhar)**
+- [x] **Step 2: Testes de cópia (vão falhar)**
 
 `tests/unit/quote.test.js`:
 
@@ -518,12 +518,12 @@ test('versículos vazios ficam fora', () => {
 });
 ```
 
-- [ ] **Step 3: Rodar e ver falhar**
+- [x] **Step 3: Rodar e ver falhar**
 
 Run: `npm test`
 Expected: FAIL com `Cannot find module .../src/lib/reference.js` e `.../quote.js`.
 
-- [ ] **Step 4: `src/lib/reference.js`**
+- [x] **Step 4: `src/lib/reference.js`**
 
 ```js
 const SEPARATORS = /[\s.\-]+/g;
@@ -610,7 +610,7 @@ export function filterBooks(books, query, testament = 'all') {
 }
 ```
 
-- [ ] **Step 5: `src/lib/quote.js`**
+- [x] **Step 5: `src/lib/quote.js`**
 
 ```js
 export function formatRanges(numbers) {
@@ -641,7 +641,7 @@ export function buildChapterText({ book, chapter, version, verses }) {
 }
 ```
 
-- [ ] **Step 6: `src/lib/reader-strings.js`**
+- [x] **Step 6: `src/lib/reader-strings.js`**
 
 ```js
 const pt = {
@@ -758,12 +758,12 @@ export const READER_STRINGS = { pt, en };
 export const stringsFor = (lang) => READER_STRINGS[lang === 'en' ? 'en' : 'pt'];
 ```
 
-- [ ] **Step 7: Rodar e ver passar**
+- [x] **Step 7: Rodar e ver passar**
 
 Run: `npm test`
 Expected: PASS, 10 testes.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/lib/reader-strings.js src/lib/reference.js src/lib/quote.js tests/unit
@@ -800,13 +800,13 @@ Vale para o site inteiro. O leitor antigo continua funcionando, já com a paleta
   - `applyPrefs(doc: Document, prefs): void`
 - Produces: variáveis CSS de `tokens.css`.
 
-- [ ] **Step 1: Instalar as fontes**
+- [x] **Step 1: Instalar as fontes**
 
 ```bash
 npm install @fontsource-variable/literata@5.3.0 @fontsource-variable/inter@5.3.0
 ```
 
-- [ ] **Step 2: Teste de preferências (vai falhar)**
+- [x] **Step 2: Teste de preferências (vai falhar)**
 
 `tests/unit/preferences.test.js`:
 
@@ -865,7 +865,7 @@ test('aplica tema, tamanho e cor do navegador', () => {
 Run: `npm test`
 Expected: FAIL com módulo não encontrado.
 
-- [ ] **Step 3: `src/scripts/reader/preferences.js`**
+- [x] **Step 3: `src/scripts/reader/preferences.js`**
 
 ```js
 export const SIZE = { min: 16, max: 32, initial: 20 };
@@ -930,7 +930,7 @@ export function applyPrefs(doc, prefs) {
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 4: Teste de navegador das fundações (vai falhar)**
+- [x] **Step 4: Teste de navegador das fundações (vai falhar)**
 
 `tests/e2e/foundations.spec.js`:
 
@@ -996,7 +996,7 @@ test('tema claro continua após a troca de página', async ({ page }) => {
 Run: `npm run test:e2e`
 Expected: FAIL em `foundations.spec.js`.
 
-- [ ] **Step 5: `src/styles/fonts.css`**
+- [x] **Step 5: `src/styles/fonts.css`**
 
 ```css
 @font-face {
@@ -1016,7 +1016,7 @@ Expected: FAIL em `foundations.spec.js`.
 }
 ```
 
-- [ ] **Step 6: `src/styles/tokens.css`**
+- [x] **Step 6: `src/styles/tokens.css`**
 
 ```css
 :root {
@@ -1088,7 +1088,7 @@ Expected: FAIL em `foundations.spec.js`.
 }
 ```
 
-- [ ] **Step 7: Converter o `global.css`**
+- [x] **Step 7: Converter o `global.css`**
 
 Criar o script descartável `leitor-cores.py` na pasta temporária da sessão (fora do projeto) e rodar da raiz do projeto com `python3 -I`:
 
@@ -1155,7 +1155,7 @@ Depois conferir que não sobraram verdes:
 Run: `grep -nE "#(92bfa0|bde5cb|375945|1e3a2a|e2ede5|eaf1eb|171b18|141f17|121513|0a0c0b|fbf9f5)|rgba\((146, ?191|55, ?89|35, ?51|28, ?38)" src/styles/global.css`
 Expected: apenas linhas dentro de regras do leitor antigo (`.picker-`, `.verse-`, `.dock-`), que a Tarefa 5 remove. Qualquer outra linha deve ser trocada por `var(--accent)`, `var(--on-accent)` ou `var(--surface)` conforme o papel.
 
-- [ ] **Step 8: `BaseLayout.astro`**
+- [x] **Step 8: `BaseLayout.astro`**
 
 1. No frontmatter, trocar `import '../styles/global.css';` por:
 
@@ -1195,7 +1195,7 @@ import interUrl from '../../node_modules/@fontsource-variable/inter/files/inter-
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin="anonymous" />
 ```
 
-- [ ] **Step 9: `src/scripts/theme.js`**
+- [x] **Step 9: `src/scripts/theme.js`**
 
 Substituir o arquivo inteiro:
 
@@ -1255,16 +1255,16 @@ initTheme();
 document.addEventListener('astro:page-load', initTheme);
 ```
 
-- [ ] **Step 10: Manifesto**
+- [x] **Step 10: Manifesto**
 
 Em `public/site.webmanifest`, trocar o valor de `background_color` e de `theme_color` para `"#12100d"`.
 
-- [ ] **Step 11: Verificar**
+- [x] **Step 11: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: tudo PASS.
 
-- [ ] **Step 12: Commit**
+- [x] **Step 12: Commit**
 
 ```bash
 git add package.json package-lock.json src public/site.webmanifest tests
@@ -1286,7 +1286,7 @@ git commit -m "feat(design): fundacoes com Literata local, paleta de tinta e dou
 - Consumes: `lang` do `BaseLayout`.
 - Produces: `<SiteFooter lang={'pt'|'en'} showNav={boolean} />`; `nav.footer-nav` quando `showNav`.
 
-- [ ] **Step 1: Teste (vai falhar)**
+- [x] **Step 1: Teste (vai falhar)**
 
 `tests/e2e/footer.spec.js`:
 
@@ -1314,7 +1314,7 @@ test('rodapé em português e navegação só no leitor', async ({ page }) => {
 Run: `npm run test:e2e`
 Expected: FAIL em `footer.spec.js`.
 
-- [ ] **Step 2: Textos no frontmatter do `SiteFooter.astro`**
+- [x] **Step 2: Textos no frontmatter do `SiteFooter.astro`**
 
 Substituir o frontmatter vazio (`---` / `---`) por:
 
@@ -1372,7 +1372,7 @@ const t = isEn
 ---
 ```
 
-- [ ] **Step 3: Usar os textos na marcação**
+- [x] **Step 3: Usar os textos na marcação**
 
 Em `SiteFooter.astro`, trocar cada texto fixo pela chave correspondente. O nome que está dentro de `<strong>` e a chave Pix não mudam.
 
@@ -1412,7 +1412,7 @@ Antes de `<span class="footer-copy">`, inserir:
 
 No `<script>` do rodapé, trocar as duas ocorrências de `copyText.textContent = 'Copiar Chave'` por `copyText.textContent = modal.dataset.copy` e `copyText.textContent = 'Copiado!'` por `copyText.textContent = modal.dataset.copied`.
 
-- [ ] **Step 4: Passar as propriedades no `BaseLayout.astro`**
+- [x] **Step 4: Passar as propriedades no `BaseLayout.astro`**
 
 Trocar `<SiteFooter />` por:
 
@@ -1420,7 +1420,7 @@ Trocar `<SiteFooter />` por:
     <SiteFooter lang={lang === 'en' ? 'en' : 'pt'} showNav={isReadingPage} />
 ```
 
-- [ ] **Step 5: Estilo da navegação do rodapé**
+- [x] **Step 5: Estilo da navegação do rodapé**
 
 Acrescentar ao fim de `global.css`:
 
@@ -1445,7 +1445,7 @@ Acrescentar ao fim de `global.css`:
 }
 ```
 
-- [ ] **Step 6: Textos do `pwa.js`**
+- [x] **Step 6: Textos do `pwa.js`**
 
 Inserir logo após `let isOfflineReady = false;`:
 
@@ -1533,12 +1533,12 @@ Em `showIosInstallModal`, trocar as duas primeiras linhas do corpo e a de `modal
 
 E no HTML do modal usar: `aria-label="${t.close}"`, `<h3>${t.iosTitle}</h3>`, `<p class="modal-lead">${t.iosLead}</p>`, `<li>${t.iosStep1} <span class="ios-share-glyph" ...>…SVG atual…</span> ${t.iosStep1End}</li>`, `<li>${t.iosStep2}</li>`, `<li>${t.iosStep3}</li>`, `<p class="modal-gratitude">${t.iosDone}</p>`, botão `${t.ok}`.
 
-- [ ] **Step 7: Verificar**
+- [x] **Step 7: Verificar**
 
 Run: `npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src tests
@@ -1587,7 +1587,7 @@ Entrega a página de leitura completa sem JavaScript: texto, barras, abertura, f
 | `[data-open-options]` | Abre o painel Aa |
 | `[data-chapter-end]` | Fim do capítulo |
 
-- [ ] **Step 1: Teste (vai falhar)**
+- [x] **Step 1: Teste (vai falhar)**
 
 `tests/e2e/reader.spec.js`:
 
@@ -1683,7 +1683,7 @@ test('sem JavaScript o texto e os links funcionam', async ({ browser, baseURL })
 Run: `npm run test:e2e`
 Expected: FAIL em `reader.spec.js`.
 
-- [ ] **Step 2: Contagem de versículos em `bible.js`**
+- [x] **Step 2: Contagem de versículos em `bible.js`**
 
 Acrescentar depois de `getAvailableVersions`:
 
@@ -1697,7 +1697,7 @@ export function getVerseCounts(lang, order) {
 }
 ```
 
-- [ ] **Step 3: `src/lib/reader-model.js`**
+- [x] **Step 3: `src/lib/reader-model.js`**
 
 ```js
 import { getAllBooks, getChapter, getEnglishChapter, getVerseCounts } from './bible.js';
@@ -1753,7 +1753,7 @@ export function getReaderModel(lang, bookSlug, chapterNumber) {
 }
 ```
 
-- [ ] **Step 4: `src/components/reader/ReaderBar.astro`**
+- [x] **Step 4: `src/components/reader/ReaderBar.astro`**
 
 ```astro
 ---
@@ -1798,7 +1798,7 @@ const { prev, next } = model;
 </nav>
 ```
 
-- [ ] **Step 5: `src/components/reader/ChapterEnd.astro`**
+- [x] **Step 5: `src/components/reader/ChapterEnd.astro`**
 
 ```astro
 ---
@@ -1850,7 +1850,7 @@ const chapters = Array.from({ length: book.chaptersCount }, (_, i) => i + 1);
 </nav>
 ```
 
-- [ ] **Step 6: `src/components/reader/Reader.astro`**
+- [x] **Step 6: `src/components/reader/Reader.astro`**
 
 ```astro
 ---
@@ -1911,7 +1911,7 @@ const clientData = JSON.stringify({
 </div>
 ```
 
-- [ ] **Step 7: `src/styles/reader.css` (base)**
+- [x] **Step 7: `src/styles/reader.css` (base)**
 
 ```css
 /* ===== Base ===== */
@@ -1937,8 +1937,8 @@ html:has([data-reader]) {
   user-select: none;
 }
 .rd button { color: inherit; }
-.rd :is(button, .rd-version, .rd-chapnav a, .rd-next) { transition: transform var(--dur-press) var(--ease-out); }
-.rd :is(button, .rd-version, .rd-chapnav a, .rd-next):active { transform: scale(0.97); }
+.rd :is(button, .rd-version, .rd-chapnav a, .rd-next, .rd-chapters li a, .rd-grid a, .rd-goto) { transition: transform var(--dur-press) var(--ease-out); }
+.rd :is(button, .rd-version, .rd-chapnav a, .rd-next, .rd-chapters li a, .rd-grid a, .rd-goto):active { transform: scale(0.97); }
 
 .rd-skip {
   position: fixed;
@@ -2200,7 +2200,7 @@ body:has([data-reader]) .site-footer [hidden] { display: none; }
 }
 ```
 
-- [ ] **Step 8: Substituir a página em português**
+- [x] **Step 8: Substituir a página em português**
 
 Conteúdo completo de `src/pages/biblia/[livro]/[capitulo].astro`. O frontmatter de SEO é o atual, sem mudanças de texto:
 
@@ -2295,7 +2295,7 @@ const chapterSchema = {
 </BaseLayout>
 ```
 
-- [ ] **Step 9: Substituir a página em inglês**
+- [x] **Step 9: Substituir a página em inglês**
 
 Conteúdo completo de `src/pages/en/bible/[book]/[chapter].astro`:
 
@@ -2387,7 +2387,7 @@ const chapterSchema = {
 </BaseLayout>
 ```
 
-- [ ] **Step 10: `BaseLayout.astro`**
+- [x] **Step 10: `BaseLayout.astro`**
 
 Envolver o botão "voltar ao topo" em uma condição e tirar a classe de leitura do `body`:
 
@@ -2412,13 +2412,13 @@ Envolver o botão "voltar ao topo" em uma condição e tirar a classe de leitura
     )}
 ```
 
-- [ ] **Step 11: Remover os arquivos antigos**
+- [x] **Step 11: Remover os arquivos antigos**
 
 ```bash
 git rm src/components/BookChapterPickerModal.astro src/scripts/reader.js
 ```
 
-- [ ] **Step 12: Podar o CSS do leitor antigo**
+- [x] **Step 12: Podar o CSS do leitor antigo**
 
 Criar o script descartável `podar-css.py` na pasta temporária da sessão e rodar da raiz do projeto com `python3 -I`:
 
@@ -2553,14 +2553,14 @@ Conferir que nenhum arquivo ainda usa uma classe removida:
 Run: `grep -rnE "reading-page|chapter-reading-card|verse-line|picker-book|reader-floating-dock|focus-mode" src`
 Expected: nenhuma saída.
 
-- [ ] **Step 13: Verificar**
+- [x] **Step 13: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: tudo PASS e `SEO preservado em 2378 capítulos (2516 páginas).`
 
 Se o teste do primeiro versículo falhar, reduzir `--space-*` de `.rd-opening` e `.rd-main`, nunca o tamanho do texto bíblico.
 
-- [ ] **Step 14: Commit**
+- [x] **Step 14: Commit**
 
 ```bash
 git add -A src tests
@@ -2590,7 +2590,7 @@ git commit -m "feat(leitor): leitor unico em edicao para portugues e ingles" -m 
   - `ctx = { root, signal, strings, data, nav }`. Os `init*` seguintes recebem esse objeto e são registrados em `mount()`.
   - Atributos na raiz: `data-ready`, `data-chrome-hidden`, `data-keyboard`.
 
-- [ ] **Step 1: Teste das barras (vai falhar)**
+- [x] **Step 1: Teste das barras (vai falhar)**
 
 `tests/unit/chrome.test.js`:
 
@@ -2678,7 +2678,7 @@ test('o leitor religa depois de ir e voltar pela navegação interna', async ({ 
 Run: `npm test && npm run test:e2e`
 Expected: FAIL (módulo ausente; `data-ready` nunca aparece).
 
-- [ ] **Step 2: `src/scripts/reader/input-mode.js`**
+- [x] **Step 2: `src/scripts/reader/input-mode.js`**
 
 ```js
 /** Sabe se a última interação veio do teclado (ações pelo teclado não animam). */
@@ -2692,7 +2692,7 @@ if (typeof document !== 'undefined') {
 export const isKeyboard = () => keyboard;
 ```
 
-- [ ] **Step 3: `src/scripts/reader/navigation.js`**
+- [x] **Step 3: `src/scripts/reader/navigation.js`**
 
 ```js
 import { navigate } from 'astro:transitions/client';
@@ -2728,7 +2728,7 @@ export function initNavigation(ctx) {
 }
 ```
 
-- [ ] **Step 4: `src/scripts/reader/chrome.js`**
+- [x] **Step 4: `src/scripts/reader/chrome.js`**
 
 ```js
 export function nextChrome(state, y, { floor = 96, threshold = 8 } = {}) {
@@ -2785,7 +2785,7 @@ export function initChrome({ root, signal }) {
 }
 ```
 
-- [ ] **Step 5: `src/scripts/reader/index.js`**
+- [x] **Step 5: `src/scripts/reader/index.js`**
 
 ```js
 import { stringsFor } from '../../lib/reader-strings.js';
@@ -2829,7 +2829,7 @@ document.addEventListener('astro:page-load', mount);
 mount();
 ```
 
-- [ ] **Step 6: Carregar o script em `Reader.astro`**
+- [x] **Step 6: Carregar o script em `Reader.astro`**
 
 Acrescentar depois do `</div>` final do componente:
 
@@ -2839,7 +2839,7 @@ Acrescentar depois do `</div>` final do componente:
 </script>
 ```
 
-- [ ] **Step 7: Estilos das barras e da transição**
+- [x] **Step 7: Estilos das barras e da transição**
 
 Acrescentar ao fim de `reader.css`:
 
@@ -2890,7 +2890,7 @@ Acrescentar ao fim de `reader.css`:
     pointer-events: none;
     transform: none;
   }
-  .rd :is(button, .rd-version, .rd-chapnav a, .rd-next):active { transform: none; }
+  .rd :is(button, .rd-version, .rd-chapnav a, .rd-next, .rd-chapters li a, .rd-grid a, .rd-goto):active { transform: none; }
   :root[data-rd-nav]:not([data-rd-nav='instant'])::view-transition-old(root) { animation-name: rd-fade-out; }
   :root[data-rd-nav]:not([data-rd-nav='instant'])::view-transition-new(root) { animation-name: rd-fade-in; }
 }
@@ -2898,12 +2898,12 @@ Acrescentar ao fim de `reader.css`:
 
 Como a regra `.rd :is(button, …)` da base define `transition: transform` para os botões, e `.rd .rd-chapnav` é um `nav`, não há conflito entre as duas.
 
-- [ ] **Step 8: Verificar**
+- [x] **Step 8: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src tests
@@ -2933,7 +2933,7 @@ git commit -m "feat(leitor): barras que recuam e transicao entre capitulos" -m "
   - `initSelection(ctx)` → `{ count(): number, clear(), copy(): Promise, share(): Promise, reveal(verse), copyChapter(): Promise }`, guardado em `ctx.selection`.
   - Atributo `data-selecting` na raiz.
 
-- [ ] **Step 1: Teste unitário (vai falhar)**
+- [x] **Step 1: Teste unitário (vai falhar)**
 
 `tests/unit/selection.test.js`:
 
@@ -2971,7 +2971,7 @@ test('endereço do versículo', () => {
 });
 ```
 
-- [ ] **Step 2: Teste de navegador (vai falhar)**
+- [x] **Step 2: Teste de navegador (vai falhar)**
 
 `tests/e2e/selection.spec.js`:
 
@@ -3079,7 +3079,7 @@ test('voltar no navegador continua funcionando após selecionar', async ({ page 
 Run: `npm test && npm run test:e2e`
 Expected: FAIL.
 
-- [ ] **Step 3: `src/scripts/reader/selection.js`**
+- [x] **Step 3: `src/scripts/reader/selection.js`**
 
 ```js
 import { buildChapterText, buildQuote, formatRanges, withLink } from '../../lib/quote.js';
@@ -3255,7 +3255,7 @@ export function initSelection({ root, signal, strings }) {
 }
 ```
 
-- [ ] **Step 4: `src/components/reader/SelectionBar.astro`**
+- [x] **Step 4: `src/components/reader/SelectionBar.astro`**
 
 ```astro
 ---
@@ -3274,7 +3274,7 @@ const s = stringsFor(lang);
 <p class="rd-toast" data-toast role="status" hidden></p>
 ```
 
-- [ ] **Step 5: Ligar no leitor**
+- [x] **Step 5: Ligar no leitor**
 
 Em `Reader.astro`: importar `import SelectionBar from './SelectionBar.astro';` e colocar `<SelectionBar lang={model.lang} />` logo depois de `</main>`.
 
@@ -3284,7 +3284,7 @@ Em `index.js`: importar `import { initSelection } from './selection.js';` e, ant
   ctx.selection = initSelection(ctx);
 ```
 
-- [ ] **Step 6: Estilos**
+- [x] **Step 6: Estilos**
 
 Acrescentar a `reader.css`:
 
@@ -3377,12 +3377,12 @@ Acrescentar a `reader.css`:
 }
 ```
 
-- [ ] **Step 7: Verificar**
+- [x] **Step 7: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src tests
@@ -3411,7 +3411,7 @@ git commit -m "feat(leitor): selecao de versiculos, copia e compartilhamento" -m
   - `referencePath(base, reference): string`
   - `initPicker(ctx)` → `{ open(stage: 'books'|'chapters', opener?, { search }?) }`, guardado em `ctx.picker`.
 
-- [ ] **Step 1: Testes (vão falhar)**
+- [x] **Step 1: Testes (vão falhar)**
 
 `tests/unit/sheet.test.js`:
 
@@ -3576,7 +3576,7 @@ test('no celular a folha fecha arrastando', async ({ page }, testInfo) => {
 Run: `npm test && npm run test:e2e`
 Expected: FAIL.
 
-- [ ] **Step 2: `src/scripts/reader/sheet.js`**
+- [x] **Step 2: `src/scripts/reader/sheet.js`**
 
 ```js
 import { isKeyboard } from './input-mode.js';
@@ -3638,7 +3638,8 @@ export function initSheets({ root, signal }) {
       'pointerdown',
       (event) => {
         const handle = event.target.closest('[data-sheet-drag]');
-        if (!compact.matches || !handle || event.target.closest('button, a, input')) return;
+        // Um segundo dedo não assume um arraste em andamento.
+        if (drag || !compact.matches || !handle || event.target.closest('button, a, input')) return;
         drag = { id: event.pointerId, y: event.clientY, time: event.timeStamp, distance: 0 };
         try { handle.setPointerCapture(event.pointerId); } catch { /* ponteiro sintético */ }
         dialog.setAttribute('data-dragging', '');
@@ -3675,7 +3676,7 @@ export function initSheets({ root, signal }) {
 }
 ```
 
-- [ ] **Step 3: `src/scripts/reader/picker.js`**
+- [x] **Step 3: `src/scripts/reader/picker.js`**
 
 ```js
 import { filterBooks, parseReference } from '../../lib/reference.js';
@@ -3869,7 +3870,7 @@ export function initPicker({ root, signal, strings, data, sheets, nav }) {
 }
 ```
 
-- [ ] **Step 4: `src/components/reader/BookPicker.astro`**
+- [x] **Step 4: `src/components/reader/BookPicker.astro`**
 
 ```astro
 ---
@@ -3914,7 +3915,7 @@ const s = stringsFor(lang);
 </dialog>
 ```
 
-- [ ] **Step 5: Ligar no leitor**
+- [x] **Step 5: Ligar no leitor**
 
 Em `Reader.astro`: `import BookPicker from './BookPicker.astro';` e `<BookPicker lang={model.lang} />` depois de `<SelectionBar … />`.
 
@@ -3925,7 +3926,7 @@ Em `index.js`: importar `initSheets` de `./sheet.js` e `initPicker` de `./picker
   ctx.picker = initPicker(ctx);
 ```
 
-- [ ] **Step 6: Estilos**
+- [x] **Step 6: Estilos**
 
 Acrescentar a `reader.css`:
 
@@ -4097,12 +4098,12 @@ html:has(dialog[data-sheet][open]) { overflow: hidden; }
 }
 ```
 
-- [ ] **Step 7: Verificar**
+- [x] **Step 7: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src tests
@@ -4125,7 +4126,7 @@ git commit -m "feat(leitor): seletor com busca por referencia em folha e janela"
 - Consumes: `ctx.sheets` (Tarefa 8), `ctx.selection.copyChapter` (Tarefa 7), funções de `preferences.js` (Tarefa 3).
 - Produces: `initOptions(ctx): void` em `preferences.js`; chave `onlinebiblia-shortcuts` gravada como `'on'` ou `'off'`.
 
-- [ ] **Step 1: Teste (vai falhar)**
+- [x] **Step 1: Teste (vai falhar)**
 
 `tests/e2e/options.spec.js`:
 
@@ -4217,7 +4218,7 @@ test('funciona com o armazenamento bloqueado', async ({ page }) => {
 Run: `npm run test:e2e`
 Expected: FAIL em `options.spec.js`.
 
-- [ ] **Step 2: `initOptions` em `preferences.js`**
+- [x] **Step 2: `initOptions` em `preferences.js`**
 
 Acrescentar ao fim do arquivo:
 
@@ -4276,7 +4277,7 @@ export function initOptions({ root, signal, sheets, selection }) {
 }
 ```
 
-- [ ] **Step 3: `src/components/reader/ReadingOptions.astro`**
+- [x] **Step 3: `src/components/reader/ReadingOptions.astro`**
 
 ```astro
 ---
@@ -4317,7 +4318,7 @@ const s = stringsFor(lang);
 </dialog>
 ```
 
-- [ ] **Step 4: Ligar no leitor**
+- [x] **Step 4: Ligar no leitor**
 
 Em `Reader.astro`: `import ReadingOptions from './ReadingOptions.astro';` e `<ReadingOptions lang={model.lang} />` depois de `<BookPicker … />`.
 
@@ -4327,7 +4328,7 @@ Em `index.js`: `import { initOptions } from './preferences.js';` e, depois de `c
   initOptions(ctx);
 ```
 
-- [ ] **Step 5: Estilos**
+- [x] **Step 5: Estilos**
 
 Acrescentar a `reader.css`:
 
@@ -4354,12 +4355,12 @@ Acrescentar a `reader.css`:
 }
 ```
 
-- [ ] **Step 6: Verificar**
+- [x] **Step 6: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src tests
@@ -4385,7 +4386,7 @@ git commit -m "feat(leitor): painel de leitura com tamanho, tema e copia do capi
   - `classifyMove(dx, dy): 'pending'|'swipe'|'scroll'`, `shouldCommit(dx, elapsedMs, width): boolean`, `startsAtEdge(x, width): boolean`, `initGestures(ctx)`.
   - `shortcutFor(event, { typing, dialogOpen, hasSelection, textSelected, shortcuts }): 'prev'|'next'|'search'|'copy'|'clear'|null`, `initKeyboard(ctx)`.
 
-- [ ] **Step 1: Testes unitários (vão falhar)**
+- [x] **Step 1: Testes unitários (vão falhar)**
 
 `tests/unit/gestures.test.js`:
 
@@ -4462,7 +4463,7 @@ test('interruptor desliga setas e barra, mas não Ctrl+K nem Esc', () => {
 });
 ```
 
-- [ ] **Step 2: Testes de navegador (vão falhar)**
+- [x] **Step 2: Testes de navegador (vão falhar)**
 
 `tests/e2e/gestures.spec.js`:
 
@@ -4593,7 +4594,7 @@ test('setas dentro da busca não trocam de capítulo', async ({ page }) => {
 Run: `npm test && npm run test:e2e`
 Expected: FAIL.
 
-- [ ] **Step 3: `src/scripts/reader/gestures.js`**
+- [x] **Step 3: `src/scripts/reader/gestures.js`**
 
 ```js
 export const SWIPE = { edge: 24, slop: 10, ratio: 1.5, distance: 0.3, minimum: 40, velocity: 0.4, hold: 500 };
@@ -4707,7 +4708,7 @@ export function initGestures({ root, signal, data, nav }) {
 }
 ```
 
-- [ ] **Step 4: `src/scripts/reader/keyboard.js`**
+- [x] **Step 4: `src/scripts/reader/keyboard.js`**
 
 ```js
 import { readPrefs } from './preferences.js';
@@ -4755,7 +4756,7 @@ export function initKeyboard({ signal, nav, picker, selection }) {
 }
 ```
 
-- [ ] **Step 5: Ligar no leitor**
+- [x] **Step 5: Ligar no leitor**
 
 `src/scripts/reader/index.js` completo:
 
@@ -4813,12 +4814,12 @@ document.addEventListener('astro:before-swap', unmount);
 mount();
 ```
 
-- [ ] **Step 6: Verificar**
+- [x] **Step 6: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src tests
@@ -4841,7 +4842,7 @@ git commit -m "feat(leitor): deslizar entre capitulos e atalhos de teclado" -m "
 - Consumes: `startServer(port)` (Tarefa 1).
 - Produces: `precacheable(files: string[]): string[]`, `injectAssets(source: string, assets: string[]): string`, integração padrão `swPrecache()`; cache `onlinebiblia-core-v2`.
 
-- [ ] **Step 1: Testes (vão falhar)**
+- [x] **Step 1: Testes (vão falhar)**
 
 `tests/unit/sw-precache.test.js`:
 
@@ -4925,7 +4926,7 @@ test('sem conexão, home e capítulo visitado mantêm estilo e fontes', async ({
 Run: `npm test && npm run test:e2e`
 Expected: FAIL.
 
-- [ ] **Step 2: `integrations/sw-precache.js`**
+- [x] **Step 2: `integrations/sw-precache.js`**
 
 ```js
 import { readdir, readFile, writeFile } from 'node:fs/promises';
@@ -4962,7 +4963,7 @@ export default function swPrecache() {
 
 Em `astro.config.mjs`: `import swPrecache from './integrations/sw-precache.js';` e acrescentar `swPrecache(),` ao fim da lista `integrations`.
 
-- [ ] **Step 3: `public/sw.js`**
+- [x] **Step 3: `public/sw.js`**
 
 1. Trocar `const CACHE_NAME = 'onlinebiblia-core-v1';` por:
 
@@ -5025,19 +5026,19 @@ async function handleNavigation(request, network) {
 }
 ```
 
-- [ ] **Step 4: Nome do cache em `pwa.js`**
+- [x] **Step 4: Nome do cache em `pwa.js`**
 
 Trocar `caches.open('onlinebiblia-core-v1')` por `caches.open('onlinebiblia-core-v2')`.
 
 Run: `grep -rn "onlinebiblia-core-v1" src public`
 Expected: nenhuma saída.
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 Expected: PASS, e a compilação informa `N arquivos para uso offline` com N maior que zero.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add integrations astro.config.mjs public/sw.js src/scripts/pwa.js tests
@@ -5057,7 +5058,7 @@ git commit -m "fix(offline): nao confundir erro com falta de rede e guardar esti
 - Consumes: tudo o que veio antes.
 - Produces: relatório ao usuário com os critérios de aceite da especificação.
 
-- [ ] **Step 1: Capturas de todas as telas**
+- [x] **Step 1: Capturas de todas as telas**
 
 `tests/visual/shots.js`:
 
@@ -5114,14 +5115,14 @@ Run: `npm run build && node tests/visual/shots.js`
 
 Abrir **cada** imagem e conferir: texto ilegível, sobreposição, corte, verde remanescente, controle fora do lugar, alinhamento. Corrigir o que aparecer, repetir as capturas e anotar o que foi corrigido.
 
-- [ ] **Step 2: Revisão de movimento**
+- [x] **Step 2: Revisão de movimento**
 
 Ler `skills/review-animations/SKILL.md` e `STANDARDS.md` do repositório de referência (clonado na pasta temporária da sessão; se não existir, clonar `https://github.com/emilkowalski/skills` em um diretório novo e vazio, só para leitura) e revisar `reader.css`, `sheet.js` e `gestures.js` contra esses critérios.
 
 Run: `grep -nE "transition: ?all|ease-in[^-]|scale\(0\)" src/styles/reader.css`
 Expected: nenhuma saída.
 
-- [ ] **Step 3: Roteiro de teste no celular**
+- [x] **Step 3: Roteiro de teste no celular**
 
 `docs/teste-no-celular.md`:
 
@@ -5147,7 +5148,7 @@ Testes automáticos não substituem um aparelho real. Faça no iPhone (Safari) e
 | 13 | Dê zoom com dois dedos | O zoom funciona e não troca de capítulo |
 ```
 
-- [ ] **Step 4: README**
+- [x] **Step 4: README**
 
 Acrescentar ao `README.md` a seção:
 
@@ -5164,7 +5165,7 @@ Acrescentar ao `README.md` a seção:
 Antes do primeiro `test:e2e`: `npx playwright install chromium webkit`. Para o aparelho real, siga [docs/teste-no-celular.md](docs/teste-no-celular.md).
 ```
 
-- [ ] **Step 5: Rodada completa**
+- [x] **Step 5: Rodada completa**
 
 Usar a habilidade `superpowers:verification-before-completion`.
 
@@ -5172,13 +5173,29 @@ Run: `npm test && npm run test:e2e && node tests/seo/seo-check.js compare`
 
 Conferir cada linha da seção 14 da especificação e registrar o resultado real, incluindo o que não pôde ser verificado (por exemplo, WebKit sem dependências do sistema ou aparelho físico).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add tests/visual docs/teste-no-celular.md README.md src
 git commit -m "docs: roteiro de teste no celular e instrucoes de testes" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 7: Entregar**
+- [x] **Step 7: Entregar**
 
 Informar ao usuário o resultado dos critérios, mostrar onde ficam as capturas e pedir o teste no aparelho. Para integrar o ramo, usar `superpowers:finishing-a-development-branch`. Não enviar ao GitHub sem pedido.
+
+---
+
+## Desvios na execução
+
+| Onde | O que mudou | Motivo |
+|---|---|---|
+| Etapa 1 | A referência de SEO conta 2.517 páginas | Inclui `public/offline.html` |
+| Etapa 8 | O nome do livro fica acima do numeral (`z-index`) | O desenho do numeral encobria o toque |
+| Etapa 8 | Os botões do seletor usam `data-picker-book` | `data-book` já existia na raiz do leitor |
+| Etapa 8 | O versículo alvo pousa a 40% da altura, por `scroll-margin` | A rolagem nativa para a âncora podia vir depois da do leitor |
+| Etapa 10 | O deslize vale mesmo se começar durante a transição | O toque caía no `<html>` e se perdia |
+| Etapa 10 | Os testes esperam fontes e transição e posicionam o ponteiro | Eliminar falhas que não eram do produto |
+| Etapa 12 | Corrigido o contraste de botões no 404 e em `/en/` | Achado na medição de contraste |
+| Etapa 12 | Resposta ao toque nos capítulos e proteção contra segundo dedo | Revisão de movimento |
+

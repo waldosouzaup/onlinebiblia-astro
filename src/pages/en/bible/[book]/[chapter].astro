@@ -1,8 +1,12 @@
 ---
-import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import SiteHeader from '../../../../components/SiteHeader.astro';
-import BookChapterPickerModal from '../../../../components/BookChapterPickerModal.astro';
-import { getAllBooks, getEnglishChapter, getAllEnglishChapterPaths } from '../../../../lib/bible.js';
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import SiteHeader from "../../../../components/SiteHeader.astro";
+import BookChapterPickerModal from "../../../../components/BookChapterPickerModal.astro";
+import {
+  getAllBooks,
+  getEnglishChapter,
+  getAllEnglishChapterPaths,
+} from "../../../../lib/bible.js";
 
 export async function getStaticPaths() {
   return getAllEnglishChapterPaths();
@@ -17,34 +21,40 @@ if (!chapterData) {
 
 const { book, verses, prevChapter, nextChapter, equivalentUrl } = chapterData;
 const allBooks = getAllBooks();
-const chaptersList = Array.from({ length: book.chaptersCount }, (_, i) => i + 1);
+const chaptersList = Array.from(
+  { length: book.chaptersCount },
+  (_, i) => i + 1,
+);
 
 // Generate excerpt for SEO description
-const excerpt = verses.slice(0, 2).map((v) => `${v.verse}. ${v.text}`).join(' ');
+const excerpt = verses
+  .slice(0, 2)
+  .map((v) => `${v.verse}. ${v.text}`)
+  .join(" ");
 const seoDescription = `Read ${book.nameEn} ${chapter} in the Holy Bible (NIV): "${excerpt.slice(0, 150)}..." Clean, lightweight chapter reader with verse-by-verse navigation.`;
 
-const siteUrl = 'https://onlinebiblia.com';
+const siteUrl = "https://onlinebiblia.com";
 const pageUrl = `${siteUrl}/en/bible/${book.slugEn}/${chapter}/`;
 const bookUrl = `${siteUrl}/en/bible/${book.slugEn}/`;
 
 const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
   itemListElement: [
     {
-      '@type': 'ListItem',
+      "@type": "ListItem",
       position: 1,
-      name: 'Bible',
+      name: "Bible",
       item: `${siteUrl}/en/bible/`,
     },
     {
-      '@type': 'ListItem',
+      "@type": "ListItem",
       position: 2,
       name: book.nameEn,
       item: bookUrl,
     },
     {
-      '@type': 'ListItem',
+      "@type": "ListItem",
       position: 3,
       name: `Chapter ${chapter}`,
       item: pageUrl,
@@ -53,24 +63,24 @@ const breadcrumbSchema = {
 };
 
 const chapterSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Chapter',
+  "@context": "https://schema.org",
+  "@type": "Chapter",
   name: `${book.nameEn} ${chapter}`,
   headline: `${book.nameEn} ${chapter} — Holy Bible (NIV)`,
   description: seoDescription,
   url: pageUrl,
-  inLanguage: 'en',
+  inLanguage: "en",
   position: chapter,
   pageStart: chapter,
   pageEnd: chapter,
   isPartOf: {
-    '@type': 'Book',
+    "@type": "Book",
     name: `Book of ${book.nameEn}`,
     url: bookUrl,
-    inLanguage: 'en',
+    inLanguage: "en",
     isPartOf: {
-      '@type': 'Book',
-      name: 'Holy Bible (New International Version - NIV)',
+      "@type": "Book",
+      name: "Holy Bible (New International Version - NIV)",
       url: `${siteUrl}/en/bible/`,
     },
   },
@@ -114,41 +124,66 @@ const chapterSchema = {
     <section class="reader-sticky-toolbar" aria-label="Reading tools">
       <div class="quick-nav-controls">
         <!-- Previous chapter arrow -->
-        {prevChapter ? (
-          <a
-            href={prevChapter.url}
-            class="toolbar-nav-arrow prev"
-            title={`Previous chapter: ${prevChapter.bookName} ${prevChapter.chapter}`}
-            aria-label="Previous chapter"
-            rel="prev"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          </a>
-        ) : (
-          <span class="toolbar-nav-arrow disabled" aria-disabled="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-          </span>
-        )}
+        {
+          prevChapter ? (
+            <a
+              href={prevChapter.url}
+              class="toolbar-nav-arrow prev"
+              title={`Previous chapter: ${prevChapter.bookName} ${prevChapter.chapter}`}
+              aria-label="Previous chapter"
+              rel="prev"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </a>
+          ) : (
+            <span class="toolbar-nav-arrow disabled" aria-disabled="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </span>
+          )
+        }
 
         <!-- Combined Selector Pill -->
         <div class="chapter-picker-pill">
           <!-- Book Select -->
           <div class="select-wrapper book-picker-wrapper">
-            <label for="en-chapter-book-select" class="sr-only">Choose book</label>
-            <select id="en-chapter-book-select" class="nav-select nav-select-book">
+            <label for="en-chapter-book-select" class="sr-only"
+              >Choose book</label
+            >
+            <select
+              id="en-chapter-book-select"
+              class="nav-select nav-select-book"
+            >
               <optgroup label="Old Testament">
-                {allBooks.filter((b) => b.testament === 'old').map((b) => (
-                  <option value={b.slugEn} selected={b.slugEn === book.slugEn}>
-                    {b.nameEn}
-                  </option>
-                ))}
+                {
+                  allBooks
+                    .filter((b) => b.testament === "old")
+                    .map((b) => (
+                      <option
+                        value={b.slugEn}
+                        selected={b.slugEn === book.slugEn}
+                      >
+                        {b.nameEn}
+                      </option>
+                    ))
+                }
               </optgroup>
               <optgroup label="New Testament">
-                {allBooks.filter((b) => b.testament === 'new').map((b) => (
-                  <option value={b.slugEn} selected={b.slugEn === book.slugEn}>
-                    {b.nameEn}
-                  </option>
-                ))}
+                {
+                  allBooks
+                    .filter((b) => b.testament === "new")
+                    .map((b) => (
+                      <option
+                        value={b.slugEn}
+                        selected={b.slugEn === book.slugEn}
+                      >
+                        {b.nameEn}
+                      </option>
+                    ))
+                }
               </optgroup>
             </select>
           </div>
@@ -157,33 +192,46 @@ const chapterSchema = {
 
           <!-- Chapter Select -->
           <div class="select-wrapper chapter-picker-wrapper">
-            <label for="en-chapter-number-select" class="sr-only">Choose chapter</label>
-            <select id="en-chapter-number-select" class="nav-select nav-select-chapter">
-              {chaptersList.map((ch) => (
-                <option value={ch} selected={ch === chapter}>
-                  {ch}
-                </option>
-              ))}
+            <label for="en-chapter-number-select" class="sr-only"
+              >Choose chapter</label
+            >
+            <select
+              id="en-chapter-number-select"
+              class="nav-select nav-select-chapter"
+            >
+              {
+                chaptersList.map((ch) => (
+                  <option value={ch} selected={ch === chapter}>
+                    {ch}
+                  </option>
+                ))
+              }
             </select>
           </div>
         </div>
 
         <!-- Next chapter arrow -->
-        {nextChapter ? (
-          <a
-            href={nextChapter.url}
-            class="toolbar-nav-arrow next"
-            title={`Next chapter: ${nextChapter.bookName} ${nextChapter.chapter}`}
-            aria-label="Next chapter"
-            rel="next"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </a>
-        ) : (
-          <span class="toolbar-nav-arrow disabled" aria-disabled="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </span>
-        )}
+        {
+          nextChapter ? (
+            <a
+              href={nextChapter.url}
+              class="toolbar-nav-arrow next"
+              title={`Next chapter: ${nextChapter.bookName} ${nextChapter.chapter}`}
+              aria-label="Next chapter"
+              rel="next"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </a>
+          ) : (
+            <span class="toolbar-nav-arrow disabled" aria-disabled="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </span>
+          )
+        }
       </div>
 
       <div class="reader-extra-controls">
@@ -197,28 +245,56 @@ const chapterSchema = {
         >
           <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="3.8"></circle>
-            <path d="M12 2v2.1M12 19.9V22M4.93 4.93l1.48 1.48m11.18 11.18 1.48 1.48M2 12h2.1m15.8 0H22M4.93 19.07l1.48-1.48M17.59 6.41l1.48-1.48"></path>
+            <path
+              d="M12 2v2.1M12 19.9V22M4.93 4.93l1.48 1.48m11.18 11.18 1.48 1.48M2 12h2.1m15.8 0H22M4.93 19.07l1.48-1.48M17.59 6.41l1.48-1.48"
+            ></path>
           </svg>
           <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"></path>
+            <path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"
+            ></path>
           </svg>
         </button>
 
         <!-- Version switcher chip -->
-        <a href={equivalentUrl} class="version-badge-chip" title="Version: NIV (Click to switch to Portuguese NVI)">
+        <a
+          href={equivalentUrl}
+          class="version-badge-chip"
+          title="Version: NIV (Click to switch to Portuguese NVI)"
+        >
           <span>NIV</span>
-          <svg viewBox="0 0 24 24" class="version-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg viewBox="0 0 24 24" class="version-chevron" aria-hidden="true"
+            ><path d="m6 9 6 6 6-6"></path></svg
+          >
         </a>
 
         <!-- Font sizing controls (desktop) -->
         <div class="font-controls desktop-only" aria-label="Adjust font size">
-          <button type="button" id="font-decrease" aria-label="Decrease text" title="Decrease font (A-)">A−</button>
-          <button type="button" id="font-increase" aria-label="Increase text" title="Increase font (A+)">A+</button>
+          <button
+            type="button"
+            id="font-decrease"
+            aria-label="Decrease text"
+            title="Decrease font (A-)">A−</button
+          >
+          <button
+            type="button"
+            id="font-increase"
+            aria-label="Increase text"
+            title="Increase font (A+)">A+</button
+          >
         </div>
 
         <!-- Copy chapter text (desktop) -->
-        <button type="button" id="copy-chapter-btn" class="icon-text-btn desktop-only" title="Copy entire chapter">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <button
+          type="button"
+          id="copy-chapter-btn"
+          class="icon-text-btn desktop-only"
+          title="Copy entire chapter"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path
+              d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+            ></path></svg
+          >
           <span class="btn-label">Copy</span>
         </button>
 
@@ -231,8 +307,8 @@ const chapterSchema = {
           aria-label="Toggle Focus Mode"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect width="20" height="15" x="2" y="3" rx="2"/>
-            <path d="M12 18v3M8 21h8"/>
+            <rect width="20" height="15" x="2" y="3" rx="2"></rect>
+            <path d="M12 18v3M8 21h8"></path>
           </svg>
           <span class="btn-label">Focus</span>
         </button>
@@ -257,7 +333,11 @@ const chapterSchema = {
             aria-haspopup="dialog"
           >
             <span class="chapter-title-text">{book.nameEn}</span>
-            <svg class="chapter-title-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <svg
+              class="chapter-title-chevron"
+              viewBox="0 0 24 24"
+              aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg
+            >
           </button>
           <button
             type="button"
@@ -274,289 +354,441 @@ const chapterSchema = {
 
       <!-- Sub Navigation bar -->
       <nav class="chapter-nav-bar" aria-label="Navigate between chapters">
-        {prevChapter ? (
-          <a href={prevChapter.url} class="chapter-nav-btn prev" rel="prev">
-            <span aria-hidden="true">←</span>
-            <span>{prevChapter.bookName} {prevChapter.chapter}</span>
-          </a>
-        ) : (
-          <span class="chapter-nav-btn disabled" aria-disabled="true">
-            <span aria-hidden="true">←</span> Start
-          </span>
-        )}
+        {
+          prevChapter ? (
+            <a href={prevChapter.url} class="chapter-nav-btn prev" rel="prev">
+              <span aria-hidden="true">←</span>
+              <span>
+                {prevChapter.bookName} {prevChapter.chapter}
+              </span>
+            </a>
+          ) : (
+            <span class="chapter-nav-btn disabled" aria-disabled="true">
+              <span aria-hidden="true">←</span> Start
+            </span>
+          )
+        }
 
-        <span class="chapter-indicator">Chapter {chapter} of {book.chaptersCount}</span>
+        <span class="chapter-indicator"
+          >Chapter {chapter} of {book.chaptersCount}</span
+        >
 
-        {nextChapter ? (
-          <a href={nextChapter.url} class="chapter-nav-btn next" rel="next">
-            <span>{nextChapter.bookName} {nextChapter.chapter}</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        ) : (
-          <span class="chapter-nav-btn disabled" aria-disabled="true">
-            End <span aria-hidden="true">→</span>
-          </span>
-        )}
+        {
+          nextChapter ? (
+            <a href={nextChapter.url} class="chapter-nav-btn next" rel="next">
+              <span>
+                {nextChapter.bookName} {nextChapter.chapter}
+              </span>
+              <span aria-hidden="true">→</span>
+            </a>
+          ) : (
+            <span class="chapter-nav-btn disabled" aria-disabled="true">
+              End <span aria-hidden="true">→</span>
+            </span>
+          )
+        }
       </nav>
 
       <!-- Verses list rendered in lightweight static HTML -->
-      <div class="reading-content" id="chapter-verses" data-book={book.nameEn} data-chapter={chapter}>
-        {verses.map((v) => (
-          <p class="verse-line" id={`verse-${v.verse}`}>
-            <button
-              type="button"
-              class="verse-number"
-              aria-label={`Verse ${v.verse} — click to select or copy`}
-              title="Click to highlight and copy verse"
-              data-verse-num={v.verse}
-            >
-              {v.verse}
-            </button>
-            <span class="verse-text">{v.text}</span>
-          </p>
-        ))}
+      <div
+        class="reading-content"
+        id="chapter-verses"
+        data-book={book.nameEn}
+        data-chapter={chapter}
+      >
+        {
+          verses.map((v) => (
+            <p class="verse-line" id={`verse-${v.verse}`}>
+              <button
+                type="button"
+                class="verse-number"
+                aria-label={`Verse ${v.verse} — click to select or copy`}
+                title="Click to highlight and copy verse"
+                data-verse-num={v.verse}
+              >
+                {v.verse}
+              </button>
+              <span class="verse-text">{v.text}</span>
+            </p>
+          ))
+        }
       </div>
 
       <!-- Bottom Floating Actions Bar for Selected Verses (1 to 10) -->
-      <div id="verse-action-bar" class="verse-action-bar" hidden aria-live="polite">
+      <div
+        id="verse-action-bar"
+        class="verse-action-bar"
+        hidden
+        aria-live="polite"
+      >
         <div class="verse-selection-info">
-          <span id="selected-verse-label" class="selected-verse-label">Selected verses</span>
-          <span id="selected-verse-count" class="selected-verse-count" title="Selected verses (max 10)">1/10</span>
+          <span id="selected-verse-label" class="selected-verse-label"
+            >Selected verses</span
+          >
+          <span
+            id="selected-verse-count"
+            class="selected-verse-count"
+            title="Selected verses (max 10)">1/10</span
+          >
         </div>
         <div class="action-bar-buttons">
-          <button type="button" id="btn-copy-verse" class="action-btn copy-btn" title="Copy selected verse(s)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <button
+            type="button"
+            id="btn-copy-verse"
+            class="action-btn copy-btn"
+            title="Copy selected verse(s)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"
+              ><rect width="14" height="14" x="8" y="8" rx="2" ry="2"
+              ></rect><path
+                d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+              ></path></svg
+            >
             <span class="btn-text">Copy</span>
           </button>
-          <button type="button" id="btn-share-verse" class="action-btn share-btn" title="Share via WhatsApp or apps">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+          <button
+            type="button"
+            id="btn-share-verse"
+            class="action-btn share-btn"
+            title="Share via WhatsApp or apps"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              ><circle cx="18" cy="5" r="3"></circle><circle
+                cx="6"
+                cy="12"
+                r="3"></circle><circle cx="18" cy="19" r="3"></circle><line
+                x1="8.59"
+                x2="15.42"
+                y1="13.51"
+                y2="17.49"></line><line
+                x1="15.41"
+                x2="8.59"
+                y1="6.51"
+                y2="10.49"></line></svg
+            >
             <span class="btn-text">Share</span>
           </button>
-          <button type="button" id="btn-clear-verse" class="action-btn clear-btn" aria-label="Clear selection" title="Clear all">
+          <button
+            type="button"
+            id="btn-clear-verse"
+            class="action-btn clear-btn"
+            aria-label="Clear selection"
+            title="Clear all"
+          >
             ✕
           </button>
         </div>
       </div>
 
       <!-- Floating feedback toast for selection limits and actions -->
-      <div id="verse-toast" class="verse-toast" hidden role="status" aria-live="polite"></div>
+      <div
+        id="verse-toast"
+        class="verse-toast"
+        hidden
+        role="status"
+        aria-live="polite"
+      >
+      </div>
 
       <!-- Footer chapter navigation cards -->
       <footer class="chapter-bottom-nav">
         <div class="bottom-nav-grid">
-          {prevChapter ? (
-            <a href={prevChapter.url} class="nav-card prev" rel="prev">
-              <span class="nav-card-dir">← Previous Chapter</span>
-              <strong class="nav-card-title">{prevChapter.bookName} {prevChapter.chapter}</strong>
-            </a>
-          ) : <div class="nav-card-empty"></div>}
+          {
+            prevChapter ? (
+              <a href={prevChapter.url} class="nav-card prev" rel="prev">
+                <span class="nav-card-dir">← Previous Chapter</span>
+                <strong class="nav-card-title">
+                  {prevChapter.bookName} {prevChapter.chapter}
+                </strong>
+              </a>
+            ) : (
+              <div class="nav-card-empty" />
+            )
+          }
 
-          <a href={`/en/bible/${book.slugEn}/`} class="nav-card book-index" title={`All chapters of ${book.nameEn}`}>
+          <a
+            href={`/en/bible/${book.slugEn}/`}
+            class="nav-card book-index"
+            title={`All chapters of ${book.nameEn}`}
+          >
             <span class="nav-card-dir">Full Book</span>
-            <strong class="nav-card-title">{book.nameEn} ({book.chaptersCount} chs)</strong>
+            <strong class="nav-card-title"
+              >{book.nameEn} ({book.chaptersCount} chs)</strong
+            >
           </a>
 
-          {nextChapter ? (
-            <a href={nextChapter.url} class="nav-card next" rel="next">
-              <span class="nav-card-dir">Next Chapter →</span>
-              <strong class="nav-card-title">{nextChapter.bookName} {nextChapter.chapter}</strong>
-            </a>
-          ) : <div class="nav-card-empty"></div>}
+          {
+            nextChapter ? (
+              <a href={nextChapter.url} class="nav-card next" rel="next">
+                <span class="nav-card-dir">Next Chapter →</span>
+                <strong class="nav-card-title">
+                  {nextChapter.bookName} {nextChapter.chapter}
+                </strong>
+              </a>
+            ) : (
+              <div class="nav-card-empty" />
+            )
+          }
         </div>
 
         <!-- Quick chapter selector pills at bottom -->
-        {book.chaptersCount > 1 && (
-          <div class="bottom-chapters-strip">
-            <span class="strip-label">Chapters in {book.nameEn}:</span>
-            <div class="strip-pills">
-              {chaptersList.map((ch) => (
-                <a
-                  href={`/en/bible/${book.slugEn}/${ch}/`}
-                  class:list={['strip-pill', { 'is-active': ch === chapter }]}
-                  title={`Go to ${book.nameEn} ${ch}`}
-                >
-                  {ch}
-                </a>
-              ))}
+        {
+          book.chaptersCount > 1 && (
+            <div class="bottom-chapters-strip">
+              <span class="strip-label">Chapters in {book.nameEn}:</span>
+              <div class="strip-pills">
+                {chaptersList.map((ch) => (
+                  <a
+                    href={`/en/bible/${book.slugEn}/${ch}/`}
+                    class:list={["strip-pill", { "is-active": ch === chapter }]}
+                    title={`Go to ${book.nameEn} ${ch}`}
+                  >
+                    {ch}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )
+        }
       </footer>
     </article>
 
     <!-- Floating Minimalist Reader Dock (< — 1x + 📺 >) -->
     <aside class="reader-floating-dock" aria-label="Reading Controls Dock">
-      {prevChapter ? (
-        <a
-          href={prevChapter.url}
-          class="dock-btn prev"
-          title={`Previous chapter: ${prevChapter.bookName} ${prevChapter.chapter}`}
-          aria-label="Previous chapter"
-          rel="prev"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </a>
-      ) : (
-        <span class="dock-btn disabled" aria-disabled="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        </span>
-      )}
+      {
+        prevChapter ? (
+          <a
+            href={prevChapter.url}
+            class="dock-btn prev"
+            title={`Previous chapter: ${prevChapter.bookName} ${prevChapter.chapter}`}
+            aria-label="Previous chapter"
+            rel="prev"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </a>
+        ) : (
+          <span class="dock-btn disabled" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </span>
+        )
+      }
 
-      <button type="button" class="dock-btn" id="dock-font-decrease" title="Decrease font size" aria-label="Decrease font">
+      <button
+        type="button"
+        class="dock-btn"
+        id="dock-font-decrease"
+        title="Decrease font size"
+        aria-label="Decrease font"
+      >
         <span class="dock-symbol">−</span>
       </button>
 
-      <button type="button" class="dock-btn dock-scale" id="dock-font-reset" title="Current scale (click to reset to 1x)" aria-label="Font scale">
+      <button
+        type="button"
+        class="dock-btn dock-scale"
+        id="dock-font-reset"
+        title="Current scale (click to reset to 1x)"
+        aria-label="Font scale"
+      >
         <span id="dock-scale-text">1x</span>
       </button>
 
-      <button type="button" class="dock-btn" id="dock-font-increase" title="Increase font size" aria-label="Increase font">
+      <button
+        type="button"
+        class="dock-btn"
+        id="dock-font-increase"
+        title="Increase font size"
+        aria-label="Increase font"
+      >
         <span class="dock-symbol">+</span>
       </button>
 
-      <button type="button" class="dock-btn dock-focus-btn" id="dock-focus-toggle" title="Focus Mode (distraction-free reading)" aria-label="Toggle Focus Mode">
+      <button
+        type="button"
+        class="dock-btn dock-focus-btn"
+        id="dock-focus-toggle"
+        title="Focus Mode (distraction-free reading)"
+        aria-label="Toggle Focus Mode"
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect width="20" height="15" x="2" y="3" rx="2"/>
-          <path d="M12 18v3M8 21h8"/>
+          <rect width="20" height="15" x="2" y="3" rx="2"></rect>
+          <path d="M12 18v3M8 21h8"></path>
         </svg>
       </button>
 
-      {nextChapter ? (
-        <a
-          href={nextChapter.url}
-          class="dock-btn next"
-          title={`Next chapter: ${nextChapter.bookName} ${nextChapter.chapter}`}
-          aria-label="Next chapter"
-          rel="next"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
-      ) : (
-        <span class="dock-btn disabled" aria-disabled="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </span>
-      )}
+      {
+        nextChapter ? (
+          <a
+            href={nextChapter.url}
+            class="dock-btn next"
+            title={`Next chapter: ${nextChapter.bookName} ${nextChapter.chapter}`}
+            aria-label="Next chapter"
+            rel="next"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </a>
+        ) : (
+          <span class="dock-btn disabled" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </span>
+        )
+      }
     </aside>
 
     <!-- Book & Chapter Picker Modal (Online & Mobile) -->
-    <BookChapterPickerModal allBooks={allBooks} currentBook={book} currentChapter={chapter} lang="en" />
+    <BookChapterPickerModal
+      allBooks={allBooks}
+      currentBook={book}
+      currentChapter={chapter}
+      lang="en"
+    />
   </main>
 
   <script>
     function setupEnglishReaderInteractions() {
-      const pageRoot = document.querySelector('.reading-page');
-      if (!pageRoot || pageRoot.dataset.readerBound === 'true') return;
-      pageRoot.dataset.readerBound = 'true';
+      const pageRoot = document.querySelector(".reading-page");
+      if (!pageRoot || pageRoot.dataset.readerBound === "true") return;
+      pageRoot.dataset.readerBound = "true";
 
-      const year = document.getElementById('footer-year');
+      const year = document.getElementById("footer-year");
       if (year) year.textContent = String(new Date().getFullYear());
 
       // Book select jump
-      const bookSelect = document.getElementById('en-chapter-book-select');
-      bookSelect?.addEventListener('change', (e) => {
+      const bookSelect = document.getElementById("en-chapter-book-select");
+      bookSelect?.addEventListener("change", (e) => {
         const slug = e.target.value;
         if (slug) window.location.href = `/en/bible/${slug}/1/`;
       });
 
       // Chapter select jump
-      const chapterSelect = document.getElementById('en-chapter-number-select');
+      const chapterSelect = document.getElementById("en-chapter-number-select");
       const bookSlug = bookSelect?.value;
-      chapterSelect?.addEventListener('change', (e) => {
+      chapterSelect?.addEventListener("change", (e) => {
         const ch = e.target.value;
-        if (ch && bookSlug) window.location.href = `/en/bible/${bookSlug}/${ch}/`;
+        if (ch && bookSlug)
+          window.location.href = `/en/bible/${bookSlug}/${ch}/`;
       });
 
       // Font size controls (toolbar and dock)
-      let currentFontSize = Number(localStorage.getItem('onlinebiblia-font-size') || 20);
+      let currentFontSize = Number(
+        localStorage.getItem("onlinebiblia-font-size") || 20,
+      );
 
       const updateFontSize = (size) => {
         currentFontSize = Math.min(32, Math.max(16, size));
-        document.documentElement.style.setProperty('--reading-size', `${currentFontSize}px`);
-        localStorage.setItem('onlinebiblia-font-size', String(currentFontSize));
-        const scaleText = document.getElementById('dock-scale-text');
+        document.documentElement.style.setProperty(
+          "--reading-size",
+          `${currentFontSize}px`,
+        );
+        localStorage.setItem("onlinebiblia-font-size", String(currentFontSize));
+        const scaleText = document.getElementById("dock-scale-text");
         if (scaleText) {
           const ratio = (currentFontSize / 20).toFixed(1);
-          scaleText.textContent = currentFontSize === 20 ? '1x' : `${ratio}x`;
+          scaleText.textContent = currentFontSize === 20 ? "1x" : `${ratio}x`;
         }
       };
 
       updateFontSize(currentFontSize);
 
-      const fontDown = document.getElementById('font-decrease');
-      const dockFontDown = document.getElementById('dock-font-decrease');
+      const fontDown = document.getElementById("font-decrease");
+      const dockFontDown = document.getElementById("dock-font-decrease");
       [fontDown, dockFontDown].forEach((btn) => {
-        btn?.addEventListener('click', () => updateFontSize(currentFontSize - 1));
+        btn?.addEventListener("click", () =>
+          updateFontSize(currentFontSize - 1),
+        );
       });
 
-      const fontUp = document.getElementById('font-increase');
-      const dockFontUp = document.getElementById('dock-font-increase');
+      const fontUp = document.getElementById("font-increase");
+      const dockFontUp = document.getElementById("dock-font-increase");
       [fontUp, dockFontUp].forEach((btn) => {
-        btn?.addEventListener('click', () => updateFontSize(currentFontSize + 1));
+        btn?.addEventListener("click", () =>
+          updateFontSize(currentFontSize + 1),
+        );
       });
 
-      const dockFontReset = document.getElementById('dock-font-reset');
-      dockFontReset?.addEventListener('click', () => updateFontSize(20));
+      const dockFontReset = document.getElementById("dock-font-reset");
+      dockFontReset?.addEventListener("click", () => updateFontSize(20));
 
       // Focus Mode controller (toolbar, dock, floating exit pill, Esc key, and session persistence)
-      const dockFocusToggle = document.getElementById('dock-focus-toggle');
-      const toolbarFocusToggle = document.getElementById('toolbar-focus-toggle');
-      const focusExitPill = document.getElementById('focus-exit-pill');
+      const dockFocusToggle = document.getElementById("dock-focus-toggle");
+      const toolbarFocusToggle = document.getElementById(
+        "toolbar-focus-toggle",
+      );
+      const focusExitPill = document.getElementById("focus-exit-pill");
       const focusButtons = [dockFocusToggle, toolbarFocusToggle];
 
       const setFocusMode = (enable) => {
         const isFocus = Boolean(enable);
-        document.body.classList.toggle('is-focus-mode', isFocus);
+        document.body.classList.toggle("is-focus-mode", isFocus);
 
         focusButtons.forEach((btn) => {
           if (!btn) return;
-          btn.classList.toggle('is-active', isFocus);
-          btn.setAttribute('aria-pressed', String(isFocus));
-          if (btn.id === 'dock-focus-toggle') {
+          btn.classList.toggle("is-active", isFocus);
+          btn.setAttribute("aria-pressed", String(isFocus));
+          if (btn.id === "dock-focus-toggle") {
             btn.title = isFocus
-              ? 'Exit Focus Mode (Esc)'
-              : 'Focus Mode (distraction-free reading)';
+              ? "Exit Focus Mode (Esc)"
+              : "Focus Mode (distraction-free reading)";
           }
         });
 
         try {
-          sessionStorage.setItem('onlinebiblia-focus-mode', String(isFocus));
+          sessionStorage.setItem("onlinebiblia-focus-mode", String(isFocus));
         } catch (_) {}
       };
 
       // Restore saved focus mode if previously enabled
       try {
-        if (sessionStorage.getItem('onlinebiblia-focus-mode') === 'true') {
+        if (sessionStorage.getItem("onlinebiblia-focus-mode") === "true") {
           setFocusMode(true);
         }
       } catch (_) {}
 
       const toggleFocus = () => {
-        const isCurrentlyFocus = document.body.classList.contains('is-focus-mode');
+        const isCurrentlyFocus =
+          document.body.classList.contains("is-focus-mode");
         setFocusMode(!isCurrentlyFocus);
       };
 
-      dockFocusToggle?.addEventListener('click', toggleFocus);
-      toolbarFocusToggle?.addEventListener('click', toggleFocus);
-      focusExitPill?.addEventListener('click', () => setFocusMode(false));
+      dockFocusToggle?.addEventListener("click", toggleFocus);
+      toolbarFocusToggle?.addEventListener("click", toggleFocus);
+      focusExitPill?.addEventListener("click", () => setFocusMode(false));
 
       // Exit focus mode or clear verse selection on Escape (bound only once globally)
       if (!window.__readerEscapeBound) {
         window.__readerEscapeBound = true;
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') {
-            const bar = document.getElementById('verse-action-bar');
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            const bar = document.getElementById("verse-action-bar");
             if (bar && !bar.hidden) {
-              document.getElementById('btn-clear-verse')?.click();
+              document.getElementById("btn-clear-verse")?.click();
               return;
             }
-            if (document.body.classList.contains('is-focus-mode')) {
-              document.body.classList.remove('is-focus-mode');
-              document.querySelectorAll('#dock-focus-toggle, #toolbar-focus-toggle').forEach((btn) => {
-                btn.classList.remove('is-active');
-                btn.setAttribute('aria-pressed', 'false');
-              });
+            if (document.body.classList.contains("is-focus-mode")) {
+              document.body.classList.remove("is-focus-mode");
+              document
+                .querySelectorAll("#dock-focus-toggle, #toolbar-focus-toggle")
+                .forEach((btn) => {
+                  btn.classList.remove("is-active");
+                  btn.setAttribute("aria-pressed", "false");
+                });
               try {
-                sessionStorage.setItem('onlinebiblia-focus-mode', 'false');
+                sessionStorage.setItem("onlinebiblia-focus-mode", "false");
               } catch (_) {}
             }
           }
@@ -564,18 +796,18 @@ const chapterSchema = {
       }
 
       // Verse multi-selection (1 to 10 verses), copying and sharing
-      const versesContainer = document.getElementById('chapter-verses');
-      const actionBar = document.getElementById('verse-action-bar');
-      const actionLabel = document.getElementById('selected-verse-label');
-      const actionCount = document.getElementById('selected-verse-count');
-      const copyVerseBtn = document.getElementById('btn-copy-verse');
-      const shareVerseBtn = document.getElementById('btn-share-verse');
-      const clearVerseBtn = document.getElementById('btn-clear-verse');
-      const copyChapterBtn = document.getElementById('copy-chapter-btn');
-      const verseToast = document.getElementById('verse-toast');
+      const versesContainer = document.getElementById("chapter-verses");
+      const actionBar = document.getElementById("verse-action-bar");
+      const actionLabel = document.getElementById("selected-verse-label");
+      const actionCount = document.getElementById("selected-verse-count");
+      const copyVerseBtn = document.getElementById("btn-copy-verse");
+      const shareVerseBtn = document.getElementById("btn-share-verse");
+      const clearVerseBtn = document.getElementById("btn-clear-verse");
+      const copyChapterBtn = document.getElementById("copy-chapter-btn");
+      const verseToast = document.getElementById("verse-toast");
 
-      const bookName = versesContainer?.getAttribute('data-book') || '';
-      const chapterNum = versesContainer?.getAttribute('data-chapter') || '';
+      const bookName = versesContainer?.getAttribute("data-book") || "";
+      const chapterNum = versesContainer?.getAttribute("data-chapter") || "";
       const maxVerses = 10;
       const selectedVerses = new Set();
       let toastTimer = null;
@@ -591,7 +823,7 @@ const chapterSchema = {
       }
 
       function formatVerseRanges(numbers) {
-        if (!numbers.length) return '';
+        if (!numbers.length) return "";
         const sorted = [...numbers].sort((a, b) => a - b);
         const ranges = [];
         let start = sorted[0];
@@ -607,15 +839,15 @@ const chapterSchema = {
           }
         }
         ranges.push(start === end ? `${start}` : `${start}–${end}`);
-        return ranges.join(', ');
+        return ranges.join(", ");
       }
 
       function updateSelectionUI({ updateHash = true } = {}) {
         const sorted = Array.from(selectedVerses).sort((a, b) => a - b);
 
-        versesContainer?.querySelectorAll('.verse-line').forEach((line) => {
-          const vNum = Number(line.id.replace('verse-', ''));
-          line.classList.toggle('is-highlighted', selectedVerses.has(vNum));
+        versesContainer?.querySelectorAll(".verse-line").forEach((line) => {
+          const vNum = Number(line.id.replace("verse-", ""));
+          line.classList.toggle("is-highlighted", selectedVerses.has(vNum));
         });
 
         if (sorted.length > 0) {
@@ -629,12 +861,12 @@ const chapterSchema = {
             actionCount.hidden = false;
           }
           if (updateHash) {
-            history.replaceState(null, '', `#verse-${sorted[0]}`);
+            history.replaceState(null, "", `#verse-${sorted[0]}`);
           }
         } else {
           if (actionBar) actionBar.hidden = true;
           if (updateHash && window.location.hash) {
-            history.replaceState(null, '', window.location.pathname);
+            history.replaceState(null, "", window.location.pathname);
           }
         }
       }
@@ -646,19 +878,21 @@ const chapterSchema = {
         const rangeText = formatVerseRanges(sorted);
         const shareUrl = `${window.location.origin}${window.location.pathname}#verse-${sorted[0]}`;
 
-        let textBody = '';
+        let textBody = "";
         if (sorted.length === 1) {
           const line = document.getElementById(`verse-${sorted[0]}`);
-          const text = line?.querySelector('.verse-text')?.textContent?.trim() || '';
+          const text =
+            line?.querySelector(".verse-text")?.textContent?.trim() || "";
           textBody = `"${text}"\n— ${bookName} ${chapterNum}:${sorted[0]} (NIV)\n${shareUrl}`;
         } else {
           const lines = sorted
             .map((v) => {
               const line = document.getElementById(`verse-${v}`);
-              const text = line?.querySelector('.verse-text')?.textContent?.trim() || '';
+              const text =
+                line?.querySelector(".verse-text")?.textContent?.trim() || "";
               return `${v}. ${text}`;
             })
-            .join('\n');
+            .join("\n");
           textBody = `"${lines}"\n— ${bookName} ${chapterNum}:${rangeText} (NIV)\n${shareUrl}`;
         }
 
@@ -678,19 +912,21 @@ const chapterSchema = {
             selectedVerses.add(vNum);
             updateSelectionUI({ updateHash: false });
             requestAnimationFrame(() => {
-              document.getElementById(`verse-${vNum}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              document
+                .getElementById(`verse-${vNum}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
             });
           }
         }
       }
 
       // Verse click listener (multi-select 1 to 10)
-      versesContainer?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.verse-number');
-        const line = e.target.closest('.verse-line');
+      versesContainer?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".verse-number");
+        const line = e.target.closest(".verse-line");
         if (btn || line) {
-          const targetLine = btn ? btn.closest('.verse-line') : line;
-          const vNum = Number(targetLine?.id?.replace('verse-', ''));
+          const targetLine = btn ? btn.closest(".verse-line") : line;
+          const vNum = Number(targetLine?.id?.replace("verse-", ""));
           if (!vNum) return;
 
           if (selectedVerses.has(vNum)) {
@@ -698,7 +934,7 @@ const chapterSchema = {
             updateSelectionUI();
           } else {
             if (selectedVerses.size >= maxVerses) {
-              showToast('You can select a maximum of 10 verses.');
+              showToast("You can select a maximum of 10 verses.");
               return;
             }
             selectedVerses.add(vNum);
@@ -708,28 +944,32 @@ const chapterSchema = {
       });
 
       // Copy selected verses
-      copyVerseBtn?.addEventListener('click', async () => {
+      copyVerseBtn?.addEventListener("click", async () => {
         const payload = buildQuotePayload();
         if (!payload) return;
 
         try {
           await navigator.clipboard.writeText(payload.text);
-          const btnText = copyVerseBtn.querySelector('.btn-text');
+          const btnText = copyVerseBtn.querySelector(".btn-text");
           if (btnText) {
             const original = btnText.textContent;
-            btnText.textContent = 'Copied!';
+            btnText.textContent = "Copied!";
             setTimeout(() => {
               btnText.textContent = original;
             }, 2000);
           }
-          showToast(selectedVerses.size === 1 ? 'Verse copied to clipboard!' : `${selectedVerses.size} verses copied!`);
+          showToast(
+            selectedVerses.size === 1
+              ? "Verse copied to clipboard!"
+              : `${selectedVerses.size} verses copied!`,
+          );
         } catch (err) {
-          console.warn('Error copying verses:', err);
+          console.warn("Error copying verses:", err);
         }
       });
 
       // Share selected verses
-      shareVerseBtn?.addEventListener('click', async () => {
+      shareVerseBtn?.addEventListener("click", async () => {
         const payload = buildQuotePayload();
         if (!payload) return;
 
@@ -742,56 +982,66 @@ const chapterSchema = {
             });
             return;
           } catch (err) {
-            if (err.name === 'AbortError') return;
+            if (err.name === "AbortError") return;
           }
         }
 
         // WhatsApp direct fallback
         const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(payload.text)}`;
-        const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        const opened = window.open(
+          whatsappUrl,
+          "_blank",
+          "noopener,noreferrer",
+        );
         if (!opened) {
           try {
             await navigator.clipboard.writeText(payload.text);
-            showToast('Link and verses copied to clipboard!');
+            showToast("Link and verses copied to clipboard!");
           } catch (_) {}
         }
       });
 
       // Clear selection
-      clearVerseBtn?.addEventListener('click', () => {
+      clearVerseBtn?.addEventListener("click", () => {
         selectedVerses.clear();
         updateSelectionUI();
       });
 
-      copyChapterBtn?.addEventListener('click', async () => {
-        const lines = versesContainer?.querySelectorAll('.verse-line') || [];
+      copyChapterBtn?.addEventListener("click", async () => {
+        const lines = versesContainer?.querySelectorAll(".verse-line") || [];
         const content = Array.from(lines)
           .map((line) => {
-            const num = line.querySelector('.verse-number')?.textContent.trim();
-            const text = line.querySelector('.verse-text')?.textContent.trim();
+            const num = line.querySelector(".verse-number")?.textContent.trim();
+            const text = line.querySelector(".verse-text")?.textContent.trim();
             return `${num}. ${text}`;
           })
-          .join('\n');
+          .join("\n");
 
         const fullText = `${bookName} ${chapterNum} (NIV)\n\n${content}`;
 
         try {
           await navigator.clipboard.writeText(fullText);
-          const btnLabel = copyChapterBtn.querySelector('.btn-label');
+          const btnLabel = copyChapterBtn.querySelector(".btn-label");
           if (btnLabel) {
-            btnLabel.textContent = 'Copied!';
+            btnLabel.textContent = "Copied!";
             setTimeout(() => {
-              btnLabel.textContent = 'Copy';
+              btnLabel.textContent = "Copy";
             }, 2000);
           }
         } catch (err) {
-          console.warn('Error copying chapter:', err);
+          console.warn("Error copying chapter:", err);
         }
       });
     }
 
-    document.addEventListener('astro:page-load', setupEnglishReaderInteractions);
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    document.addEventListener(
+      "astro:page-load",
+      setupEnglishReaderInteractions,
+    );
+    if (
+      document.readyState === "complete" ||
+      document.readyState === "interactive"
+    ) {
       setupEnglishReaderInteractions();
     }
   </script>

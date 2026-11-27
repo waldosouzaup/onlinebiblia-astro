@@ -2,6 +2,7 @@ import { stringsFor } from '../../lib/reader-strings.js';
 import { initChrome } from './chrome.js';
 import { initNavigation } from './navigation.js';
 import { initPicker } from './picker.js';
+import { initOptions } from './preferences.js';
 import { initSelection } from './selection.js';
 import { initSheets } from './sheet.js';
 
@@ -35,6 +36,7 @@ function mount() {
   ctx.selection = initSelection(ctx);
   ctx.sheets = initSheets(ctx);
   ctx.picker = initPicker(ctx);
+  initOptions(ctx);
   initChrome(ctx);
 
   root.setAttribute('data-ready', '');

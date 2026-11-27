@@ -585,3 +585,24 @@ html:has(dialog[data-sheet][open]) { overflow: hidden; }
   .rd-sheet { opacity: 0; transform: none; }
   .rd-sheet[data-state='open'] { opacity: 1; }
 }
+
+/* ===== Painel Aa ===== */
+.rd-label { margin: var(--space-3) 0 var(--space-2); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.rd-size { display: grid; grid-template-columns: 1fr 56px 1fr auto; align-items: center; gap: var(--space-2); }
+.rd-size output { color: var(--ink-strong); font-size: 18px; font-variant-numeric: tabular-nums; text-align: center; }
+.rd-options .rd-seg { margin: 0; }
+.rd .rd-wide { width: 100%; margin-top: var(--space-5); }
+.rd-switch { display: none; align-items: center; gap: var(--space-3); min-height: 44px; margin-top: var(--space-2); font-size: 14px; cursor: pointer; }
+.rd-switch input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+@media (min-width: 760px) {
+  .rd-switch { display: flex; }
+  .rd-sheet.rd-options {
+    inset: calc(var(--rd-top) + var(--space-1)) max(var(--space-4), calc((100% - 1040px) / 2 + var(--space-2))) auto auto;
+    width: 320px;
+    max-height: calc(100dvh - var(--rd-top) - var(--space-5));
+    margin: 0;
+    transform-origin: top right;
+  }
+  .rd-sheet.rd-options::backdrop { background: transparent; }
+}

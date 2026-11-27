@@ -1,0 +1,39 @@
+import { stringsFor } from '../../lib/reader-strings.js';
+import { initChrome } from './chrome.js';
+import { initNavigation } from './navigation.js';
+
+let mounted = null;
+
+function unmount() {
+  mounted?.controller.abort();
+  mounted = null;
+}
+
+function mount() {
+  const root = document.querySelector('[data-reader]');
+  if (!root || mounted?.root === root) return;
+  unmount();
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  const ctx = {
+    root,
+    signal,
+    strings: stringsFor(root.dataset.lang),
+    data: JSON.parse(root.querySelector('[data-reader-data]').textContent),
+  };
+  mounted = { root, controller };
+
+  // CSS usa data-keyboard para tirar as transições de ações feitas pelo teclado.
+  document.addEventListener('keydown', () => root.setAttribute('data-keyboard', ''), { capture: true, signal });
+  document.addEventListener('pointerdown', () => root.removeAttribute('data-keyboard'), { capture: true, signal });
+
+  ctx.nav = initNavigation(ctx);
+  initChrome(ctx);
+
+  root.setAttribute('data-ready', '');
+}
+
+document.addEventListener('astro:before-swap', unmount);
+document.addEventListener('astro:page-load', mount);
+mount();

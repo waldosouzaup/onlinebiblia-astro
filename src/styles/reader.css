@@ -280,3 +280,54 @@ body:has([data-reader]) .site-footer [hidden] { display: none; }
   }
   body:has([data-reader]) .site-footer { padding-bottom: var(--space-6); }
 }
+
+/* ===== Barras que saem do caminho ===== */
+.rd-top,
+.rd .rd-chapnav { transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out); }
+.rd[data-chrome-hidden] .rd-top:not(:has(:focus-visible)) { transform: translateY(-100%); }
+.rd[data-chrome-hidden] .rd-chapnav:not(:has(:focus-visible)) { transform: translateY(110%); }
+.rd:has(dialog[open]) :is(.rd-top, .rd-chapnav) { transform: none !important; }
+@media (min-width: 760px) {
+  .rd[data-chrome-hidden] .rd-chapnav:not(:has(:focus-visible)) { transform: translateY(calc(-100% - 24px)); }
+}
+.rd[data-keyboard],
+.rd[data-keyboard] * ,
+.rd[data-keyboard] *::backdrop { transition-duration: 0s !important; }
+
+/* ===== Troca de capítulo ===== */
+.rd-top { view-transition-name: rd-top; }
+.rd-chapnav { view-transition-name: rd-chapnav; }
+::view-transition-group(rd-top),
+::view-transition-group(rd-chapnav) { animation: none; }
+::view-transition-old(rd-top),
+::view-transition-old(rd-chapnav) { display: none; }
+::view-transition-new(rd-top),
+::view-transition-new(rd-chapnav) { animation: none; }
+
+::view-transition-old(root) { animation: rd-fade-out 90ms var(--ease-out) both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: rd-fade-in var(--dur-ui) var(--ease-out) both; mix-blend-mode: normal; }
+:root[data-rd-nav='next']::view-transition-old(root) { animation-name: rd-out-left; }
+:root[data-rd-nav='next']::view-transition-new(root) { animation-name: rd-in-right; }
+:root[data-rd-nav='prev']::view-transition-old(root) { animation-name: rd-out-right; }
+:root[data-rd-nav='prev']::view-transition-new(root) { animation-name: rd-in-left; }
+:root[data-rd-nav='instant']::view-transition-old(root) { display: none; }
+:root[data-rd-nav='instant']::view-transition-new(root) { animation: none; }
+
+@keyframes rd-fade-out { to { opacity: 0; } }
+@keyframes rd-fade-in { from { opacity: 0; } }
+@keyframes rd-out-left { to { opacity: 0; translate: -12px 0; } }
+@keyframes rd-out-right { to { opacity: 0; translate: 12px 0; } }
+@keyframes rd-in-right { from { opacity: 0; translate: 12px 0; } }
+@keyframes rd-in-left { from { opacity: 0; translate: -12px 0; } }
+
+/* ===== Movimento reduzido: só opacidade ===== */
+@media (prefers-reduced-motion: reduce) {
+  .rd[data-chrome-hidden] :is(.rd-top, .rd-chapnav):not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+    transform: none;
+  }
+  .rd :is(button, .rd-version, .rd-chapnav a, .rd-next):active { transform: none; }
+  :root[data-rd-nav]:not([data-rd-nav='instant'])::view-transition-old(root) { animation-name: rd-fade-out; }
+  :root[data-rd-nav]:not([data-rd-nav='instant'])::view-transition-new(root) { animation-name: rd-fade-in; }
+}

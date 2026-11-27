@@ -1,6 +1,10 @@
-/** Espera o script do leitor ligar a página atual. */
+/** Espera o script do leitor ligar a página atual, as fontes e o fim da transição. */
 export async function ready(page) {
   await page.locator('[data-reader][data-ready]').waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.waitForFunction(
+    () => !document.getAnimations().some((a) => a.effect?.pseudoElement?.startsWith('::view-transition')),
+  );
 }
 
 export async function openReader(page, url) {

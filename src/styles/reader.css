@@ -2,6 +2,8 @@
 html:has([data-reader]) {
   scroll-behavior: auto;
   scroll-padding-block: 80px;
+  /* Também no <html>, que recebe os toques durante a transição entre capítulos. */
+  touch-action: pan-y pinch-zoom;
 }
 .rd {
   --rd-top: 56px;

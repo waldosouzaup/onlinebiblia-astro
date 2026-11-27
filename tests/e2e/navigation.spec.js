@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { openReader, ready } from './helpers.js';
 
-const scrollTo = (page, y) => page.evaluate((top) => window.scrollTo(0, top), y);
+// O Chrome sem janela pode emitir um movimento de mouse em (0, 0), que conta como "ponteiro no topo".
+const scrollTo = async (page, y) => {
+  await page.mouse.move(200, 400);
+  await page.evaluate((top) => window.scrollTo(0, top), y);
+};
 const hidden = (page) => page.locator('[data-reader][data-chrome-hidden]');
 
 test('barras somem ao descer, voltam ao subir e no fim', async ({ page }) => {
@@ -46,4 +50,13 @@ test('o leitor religa depois de ir e voltar pela navegação interna', async ({ 
   await page.locator('.primary-read-btn').click();
   await page.waitForURL('**/salmos/1/');
   await ready(page);
+});
+
+test('no computador o ponteiro no topo traz as barras', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'só no computador');
+  await openReader(page, '/biblia/salmos/119/');
+  await scrollTo(page, 1200);
+  await expect(hidden(page)).toHaveCount(1);
+  await page.mouse.move(700, 30);
+  await expect(hidden(page)).toHaveCount(0);
 });

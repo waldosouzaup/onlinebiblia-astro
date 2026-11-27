@@ -1,5 +1,7 @@
 import { stringsFor } from '../../lib/reader-strings.js';
 import { initChrome } from './chrome.js';
+import { initGestures } from './gestures.js';
+import { initKeyboard } from './keyboard.js';
 import { initNavigation } from './navigation.js';
 import { initPicker } from './picker.js';
 import { initOptions } from './preferences.js';
@@ -33,15 +35,17 @@ function mount() {
   document.addEventListener('pointerdown', () => root.removeAttribute('data-keyboard'), { capture: true, signal });
 
   ctx.nav = initNavigation(ctx);
+  initGestures(ctx);
   ctx.selection = initSelection(ctx);
   ctx.sheets = initSheets(ctx);
   ctx.picker = initPicker(ctx);
   initOptions(ctx);
+  initKeyboard(ctx);
   initChrome(ctx);
 
   root.setAttribute('data-ready', '');
 }
 
-document.addEventListener('astro:before-swap', unmount);
 document.addEventListener('astro:page-load', mount);
+document.addEventListener('astro:before-swap', unmount);
 mount();

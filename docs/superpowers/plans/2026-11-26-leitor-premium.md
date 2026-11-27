@@ -1918,6 +1918,8 @@ const clientData = JSON.stringify({
 html:has([data-reader]) {
   scroll-behavior: auto;
   scroll-padding-block: 80px;
+  /* Também no <html>, que recebe os toques durante a transição entre capítulos. */
+  touch-action: pan-y pinch-zoom;
 }
 .rd {
   --rd-top: 56px;
@@ -4629,10 +4631,12 @@ export function initGestures({ root, signal, data, nav }) {
 
   window.addEventListener('pointerdown', () => { swiped = false; }, { capture: true, signal });
 
-  surface.addEventListener(
+  window.addEventListener(
     'pointerdown',
     (event) => {
-      if (event.pointerType !== 'touch') return;
+      // Durante a transição entre capítulos o toque cai no <html>: o deslize continua valendo.
+      const onPage = surface.contains(event.target) || event.target === document.documentElement;
+      if (event.pointerType !== 'touch' || !onPage) return;
       pointers.add(event.pointerId);
       if (pointers.size > 1) return settle(); // pinça de zoom
       if (startsAtEdge(event.clientX, window.innerWidth) || textSelected()) return;

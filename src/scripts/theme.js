@@ -1,33 +1,33 @@
+import { applyPrefs, readPrefs, savePref } from './reader/preferences.js';
+
+const LABELS = {
+  pt: { dark: 'Usar tema claro', light: 'Usar tema escuro' },
+  en: { dark: 'Use light theme', light: 'Use dark theme' },
+};
+
 function initTheme() {
   const root = document.documentElement;
   const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const mobileButton = document.querySelector('[data-mobile-menu]');
   const nav = document.querySelector('.primary-nav');
 
-  function applyTheme(theme) {
-    root.dataset.theme = theme;
-    try {
-      localStorage.setItem('onlinebiblia-theme', theme);
-    } catch (_) {}
+  function sync() {
+    const label = LABELS[root.lang === 'en' ? 'en' : 'pt'][root.dataset.theme];
     themeButtons.forEach((button) => {
-      button.setAttribute('aria-label', theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro');
-      button.setAttribute('title', theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro');
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
     });
-    const metaTheme = document.querySelector('meta[name="theme-color"]:not([media])');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0a0c0b' : '#fbf9f5');
-    }
   }
 
-  let savedTheme = 'dark';
-  try {
-    savedTheme = localStorage.getItem('onlinebiblia-theme') || 'dark';
-  } catch (_) {}
-  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+  applyPrefs(document, readPrefs());
+  sync();
 
   themeButtons.forEach((button) => {
     button.onclick = () => {
-      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      savePref('theme', theme);
+      applyPrefs(document, readPrefs());
+      sync();
     };
   });
 
@@ -47,5 +47,7 @@ function initTheme() {
   }
 }
 
+// Aplica as preferências no documento novo antes de ele aparecer.
+document.addEventListener('astro:before-swap', (event) => applyPrefs(event.newDocument, readPrefs()));
 initTheme();
 document.addEventListener('astro:page-load', initTheme);

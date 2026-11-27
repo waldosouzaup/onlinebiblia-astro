@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  --page: #12100d;
+  --surface: #1b1814;
+  --surface-soft: #221e18;
+  --surface-tint: #241e14;
+  --ink: #ded7c9;
+  --ink-strong: #f5efe3;
+  --muted: #a29a8b;
+  --line: rgba(240, 230, 210, 0.1);
+  --accent: #d6b273;
+  --accent-strong: #e8c98f;
+  --accent-soft: rgba(214, 178, 115, 0.14);
+  --gold: #d6b273;
+  --gold-soft: rgba(214, 178, 115, 0.14);
+  --on-accent: #12100d;
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  --ui-font: 'Inter', system-ui, -apple-system, sans-serif;
+  --reading-font: 'Literata', Georgia, serif;
+  --reading-size: 20px;
+  --reading-line-height: 1.7;
+  --reading-color: var(--ink);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-control: 8px;
+  --radius-sheet: 16px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-ui: 180ms;
+  --dur-sheet: 320ms;
+
+  font-family: var(--ui-font);
+  font-synthesis: style;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f8f4eb;
+  --surface: #fffcf6;
+  --surface-soft: #f1ebdf;
+  --surface-tint: #f3ead6;
+  --ink: #2b2620;
+  --ink-strong: #17130e;
+  --muted: #6a6255;
+  --line: #e5ddcc;
+  --accent: #7d5a17;
+  --accent-strong: #5f430f;
+  --accent-soft: #f0e4c8;
+  --gold: #7d5a17;
+  --gold-soft: #f0e4c8;
+  --on-accent: #fffcf6;
+  --shadow: 0 16px 44px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+}

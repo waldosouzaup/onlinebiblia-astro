@@ -1,5 +1,9 @@
 ---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
 import '../styles/global.css';
+import literataUrl from '../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+import interUrl from '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import SiteFooter from '../components/SiteFooter.astro';
 
@@ -52,19 +56,23 @@ if (equivalentUrl) {
 <!doctype html>
 <html lang={lang} data-theme="dark">
   <head>
-    <!-- Prevent theme flicker: default to dark -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#12100d" data-theme-color />
+
+    <!-- Tema e tamanho do texto antes da primeira pintura -->
     <script is:inline>
       try {
-        const savedTheme = localStorage.getItem('onlinebiblia-theme');
-        document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
-      } catch (_) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        const root = document.documentElement;
+        const light = localStorage.getItem('onlinebiblia-theme') === 'light';
+        const size = Math.round(Number(localStorage.getItem('onlinebiblia-font-size')));
+        root.dataset.theme = light ? 'light' : 'dark';
+        if (size > 0) root.style.setProperty('--reading-size', Math.min(32, Math.max(16, size)) + 'px');
+        if (light) document.querySelector('meta[data-theme-color]').setAttribute('content', '#f8f4eb');
+      } catch (_) {}
     </script>
 
     <!-- Basic Metadata -->
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={currentCanonical} />}
@@ -117,14 +125,9 @@ if (equivalentUrl) {
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="application-name" content="Online Bíblia" />
     <meta name="apple-mobile-web-app-title" content="Online Bíblia" />
-    <meta name="theme-color" content="#0a0c0b" />
-    <meta name="theme-color" content="#0a0c0b" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)" />
 
-    <!-- Typography Fonts: Inter + Literata (Serif Headings) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet" />
+    <link rel="preload" href={literataUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin="anonymous" />
 
     <!-- Structured Data (JSON-LD) -->
     {schema && (

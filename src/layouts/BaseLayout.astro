@@ -144,7 +144,7 @@ if (equivalentUrl) {
   </head>
   <body data-page={page} class:list={[{ 'is-reading-mode': isReadingPage }]}>
     <slot />
-    <SiteFooter />
+    <SiteFooter lang={lang === 'en' ? 'en' : 'pt'} showNav={isReadingPage} />
 
     <!-- Back to Top floating button -->
     <button

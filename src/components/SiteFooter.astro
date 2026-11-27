@@ -1,9 +1,58 @@
 ---
+const { lang = 'pt', showNav = false } = Astro.props;
+const isEn = lang === 'en';
+const t = isEn
+  ? {
+      tagline: 'A quiet place to be with the Word.',
+      install: 'Install the app',
+      offlineTitle: 'Tap to check or download the whole Bible for offline reading',
+      offline: 'Check offline reading',
+      support: 'Support the project',
+      close: 'Close popup',
+      supportTitle: 'Support our project',
+      leadBefore: 'This app was created by',
+      leadAfter: 'to help people who want to read the Bible online in a simple and accessible way.',
+      sublead: 'If this project has helped you, consider supporting it with a small donation.',
+      pixLabel: 'Pix key for donations (Brazil)',
+      copyTitle: 'Copy the Pix key to the clipboard',
+      copy: 'Copy key',
+      copied: 'Copied!',
+      pasted: '✓ Key copied! Paste it in your banking app.',
+      gratitude: 'Thank you so much for your kindness and support! ✨',
+      dismiss: 'Close',
+      nav: 'Site navigation',
+      home: 'Home',
+      homeUrl: '/en/',
+      concordance: 'Concordance',
+    }
+  : {
+      tagline: 'Um lugar tranquilo para estar com a Palavra.',
+      install: 'Instalar App no Celular',
+      offlineTitle: 'Toque para verificar ou baixar toda a Bíblia para ler sem internet',
+      offline: 'Verificar leitura offline',
+      support: 'Apoiar o projeto',
+      close: 'Fechar popup',
+      supportTitle: 'Apoie Nosso Projeto',
+      leadBefore: 'Este aplicativo foi criado por',
+      leadAfter: 'para ajudar pessoas que desejam ler a Bíblia online de forma simples e acessível.',
+      sublead: 'Se este projeto te ajudou, considere apoiar com uma pequena doação.',
+      pixLabel: 'Chave Pix para doação',
+      copyTitle: 'Copiar chave Pix para a área de transferência',
+      copy: 'Copiar Chave',
+      copied: 'Copiado!',
+      pasted: '✓ Chave copiada! Cole no aplicativo do seu banco.',
+      gratitude: 'Muito obrigado pelo seu carinho e apoio à continuidade deste projeto! ✨',
+      dismiss: 'Fechar',
+      nav: 'Navegação do site',
+      home: 'Início',
+      homeUrl: '/',
+      concordance: 'Concordância',
+    };
 ---
 <footer class="site-footer">
   <div class="shell footer-inner">
     <a class="footer-brand" href="/">onlinebíblia</a>
-    <span class="footer-tagline">Um lugar tranquilo para estar com a Palavra.</span>
+    <span class="footer-tagline">{t.tagline}</span>
 
     <div class="footer-actions-group">
       <div class="footer-pwa-wrapper">
@@ -14,17 +63,17 @@
           hidden
         >
           <span class="pwa-install-icon" aria-hidden="true">📲</span>
-          <span>Instalar App no Celular</span>
+          <span>{t.install}</span>
         </button>
 
         <button
           type="button"
           class="pwa-offline-status-btn"
           data-pwa-offline-status
-          title="Toque para verificar ou baixar toda a Bíblia para ler sem internet"
+          title={t.offlineTitle}
         >
           <span class="pwa-dot-green"></span>
-          <span>Bíblia Pronta para Ler Offline</span>
+          <span>{t.offline}</span>
         </button>
       </div>
 
@@ -37,18 +86,27 @@
           aria-controls="support-modal"
         >
           <span class="support-emoji" aria-hidden="true">🙏</span>
-          <span>Apoiar o projeto</span>
+          <span>{t.support}</span>
         </button>
       </div>
     </div>
+
+    {showNav && (
+      <nav class="footer-nav" aria-label={t.nav}>
+        <a href={t.homeUrl}>{t.home}</a>
+        <a href="/biblia/">Bíblia (PT)</a>
+        <a href="/en/bible/">Bible (EN)</a>
+        <a href="/concordancia/">{t.concordance}</a>
+      </nav>
+    )}
 
     <span class="footer-copy">© <span id="footer-year"></span> Online Bíblia</span>
   </div>
 
   <!-- Modal Popup de Apoio / Pix -->
-  <dialog id="support-modal" class="support-modal" aria-labelledby="support-modal-title">
+  <dialog id="support-modal" class="support-modal" aria-labelledby="support-modal-title" data-copy={t.copy} data-copied={t.copied}>
     <div class="modal-card">
-      <button type="button" class="modal-close-btn" id="close-support-modal" aria-label="Fechar popup">
+      <button type="button" class="modal-close-btn" id="close-support-modal" aria-label={t.close}>
         ✕
       </button>
 
@@ -56,22 +114,22 @@
         <div class="support-icon-badge" aria-hidden="true">
           <span>🙏</span>
         </div>
-        <h3 id="support-modal-title">Apoie Nosso Projeto</h3>
+        <h3 id="support-modal-title">{t.supportTitle}</h3>
       </div>
 
       <div class="modal-body">
         <p class="modal-lead">
-          Este aplicativo foi criado por <strong>Waldo Eller</strong> para ajudar pessoas que desejam ler a Bíblia online de forma simples e acessível.
+          {t.leadBefore} <strong>Waldo Eller</strong> {t.leadAfter}
         </p>
 
         <p class="modal-sublead">
-          Se este projeto te ajudou, considere apoiar com uma pequena doação.
+          {t.sublead}
         </p>
 
         <div class="pix-card-box">
           <div class="pix-header">
             <span class="pix-badge">PIX</span>
-            <span class="pix-label">Chave Pix para doação</span>
+            <span class="pix-label">{t.pixLabel}</span>
           </div>
 
           <div class="pix-key-display">
@@ -80,29 +138,29 @@
               type="button"
               id="copy-pix-btn"
               class="copy-pix-button"
-              title="Copiar chave Pix para a área de transferência"
+              title={t.copyTitle}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                 <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
               </svg>
-              <span id="copy-pix-text">Copiar Chave</span>
+              <span id="copy-pix-text">{t.copy}</span>
             </button>
           </div>
 
           <div id="pix-copied-toast" class="pix-copied-toast" hidden>
-            ✓ Chave copiada! Cole no aplicativo do seu banco.
+            {t.pasted}
           </div>
         </div>
 
         <p class="modal-gratitude">
-          Muito obrigado pelo seu carinho e apoio à continuidade deste projeto! ✨
+          {t.gratitude}
         </p>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="modal-secondary-btn" id="dismiss-support-modal">
-          Fechar
+          {t.dismiss}
         </button>
       </div>
     </div>
@@ -143,7 +201,7 @@
       }
       document.body.classList.remove('modal-open');
       if (copiedToast) copiedToast.hidden = true;
-      if (copyText) copyText.textContent = 'Copiar Chave';
+      if (copyText) copyText.textContent = modal.dataset.copy;
     }
 
     openBtn?.addEventListener('click', openModal);
@@ -167,10 +225,10 @@
     copyBtn?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(pixKey);
-        if (copyText) copyText.textContent = 'Copiado!';
+        if (copyText) copyText.textContent = modal.dataset.copied;
         if (copiedToast) copiedToast.hidden = false;
         setTimeout(() => {
-          if (copyText) copyText.textContent = 'Copiar Chave';
+          if (copyText) copyText.textContent = modal.dataset.copy;
         }, 3000);
       } catch (err) {
         // Fallback selection

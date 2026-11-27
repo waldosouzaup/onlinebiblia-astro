@@ -3522,3 +3522,22 @@ body.is-focus-mode .focus-exit-pill {
   .brand-copy strong { font-size: 16px; }
   .brand-copy small { font-size: 12px; }
 }
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-4);
+  font-size: 14px;
+}
+.footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-nav a:hover { color: var(--accent-strong); }
+}

@@ -3,6 +3,58 @@
 let deferredPrompt = null;
 let isOfflineReady = false;
 
+const PWA_STRINGS = {
+  pt: {
+    syncing: 'Baixando Bíblia para leitura offline...',
+    downloaded: '✓ Bíblia completa baixada! Pronta para uso sem internet.',
+    ready: 'Bíblia 100% pronta para ler offline',
+    readyTitle: 'Todos os 66 livros e 1.189 capítulos estão salvos no aparelho',
+    missing: 'Toque para baixar a Bíblia offline',
+    missingTitle: 'Clique para baixar todos os livros e ler sem internet',
+    installing: '📲 Instalando a Online Bíblia...',
+    alreadyInstalled: '✓ A Bíblia já está instalada no seu aparelho!',
+    online: '✓ Conexão com a internet restabelecida.',
+    offline: '📡 Modo Offline ativado. Você pode continuar lendo todos os 66 livros da Bíblia sem internet.',
+    installed: '🎉 Online Bíblia instalada com sucesso! A Bíblia completa está pronta para você ler offline.',
+    updating: 'Nova versão disponível. Atualizando em segundo plano...',
+    close: 'Fechar',
+    iosTitle: 'Instalar no iPhone / iPad',
+    iosLead: 'Tenha a Bíblia Sagrada completa na tela inicial do seu aparelho para ler mesmo sem conexão de internet:',
+    iosStep1: 'Toque no botão de <strong>Compartilhar</strong> do Safari',
+    iosStep1End: '(na barra inferior do navegador).',
+    iosStep2: 'Role as opções e selecione <strong>Adicionar à Tela de Início</strong> (ícone com um sinal <strong>+</strong>).',
+    iosStep3: 'Toque em <strong>Adicionar</strong> no canto superior direito.',
+    iosDone: 'Pronto! O ícone da Online Bíblia será criado e funcionará sem internet!',
+    ok: 'Entendi',
+  },
+  en: {
+    syncing: 'Downloading the Bible for offline reading...',
+    downloaded: '✓ The whole Bible is downloaded and ready to read offline.',
+    ready: 'The Bible is ready to read offline',
+    readyTitle: 'All 66 books and 1,189 chapters are saved on this device',
+    missing: 'Tap to download the Bible for offline use',
+    missingTitle: 'Download every book and read without internet',
+    installing: '📲 Installing Online Bible...',
+    alreadyInstalled: '✓ The Bible is already installed on your device!',
+    online: '✓ You are back online.',
+    offline: '📡 You are offline. You can keep reading all 66 books of the Bible.',
+    installed: '🎉 Online Bible installed. The whole Bible is ready to read offline.',
+    updating: 'A new version is available. Updating in the background...',
+    close: 'Close',
+    iosTitle: 'Install on iPhone / iPad',
+    iosLead: 'Keep the whole Bible on your home screen and read it even without internet:',
+    iosStep1: 'Tap the <strong>Share</strong> button in Safari',
+    iosStep1End: '(in the bottom bar of the browser).',
+    iosStep2: 'Scroll the options and choose <strong>Add to Home Screen</strong> (the <strong>+</strong> icon).',
+    iosStep3: 'Tap <strong>Add</strong> in the top right corner.',
+    iosDone: 'Done! The Online Bible icon will be created and will work offline.',
+    ok: 'Got it',
+  },
+};
+
+const currentLang = () => (document.documentElement.lang === 'en' ? 'en' : 'pt');
+const text = () => PWA_STRINGS[currentLang()];
+
 // Check if running as standalone PWA
 function isRunningStandalone() {
   return (
@@ -59,7 +111,7 @@ async function downloadBibleDataOffline() {
   if (!('caches' in window)) return;
   const statusBadges = document.querySelectorAll('[data-pwa-offline-status]');
   statusBadges.forEach((b) => {
-    b.textContent = 'Baixando Bíblia para leitura offline...';
+    b.textContent = text().syncing;
     b.classList.add('is-syncing');
   });
 
@@ -106,7 +158,7 @@ async function downloadBibleDataOffline() {
 
     isOfflineReady = true;
     updateOfflineStatusUI();
-    showPwaToast('✓ Bíblia completa baixada! Pronta para uso sem internet.');
+    showPwaToast(text().downloaded);
   } catch (err) {
     console.warn('[PWA] Erro ao sincronizar Bíblia offline:', err);
   }
@@ -118,11 +170,11 @@ function updateOfflineStatusUI() {
   statusBadges.forEach((badge) => {
     badge.classList.remove('is-syncing');
     if (isOfflineReady) {
-      badge.innerHTML = '<span class="pwa-dot-green"></span> <span>Bíblia 100% pronta para ler offline</span>';
-      badge.setAttribute('title', 'Todos os 66 livros e 1.189 capítulos estão salvos no aparelho');
+      badge.innerHTML = `<span class="pwa-dot-green"></span> <span>${text().ready}</span>`;
+      badge.setAttribute('title', text().readyTitle);
     } else {
-      badge.innerHTML = '<span class="pwa-dot-amber"></span> <span>Toque para baixar a Bíblia offline</span>';
-      badge.setAttribute('title', 'Clique para baixar todos os livros e ler sem internet');
+      badge.innerHTML = `<span class="pwa-dot-amber"></span> <span>${text().missing}</span>`;
+      badge.setAttribute('title', text().missingTitle);
     }
   });
 
@@ -140,29 +192,31 @@ function updateOfflineStatusUI() {
 
 // Show iOS Install Instructions Modal
 function showIosInstallModal() {
-  let modal = document.getElementById('ios-install-dialog');
+  const id = `ios-install-dialog-${currentLang()}`;
+  let modal = document.getElementById(id);
   if (!modal) {
+    const t = text();
     modal = document.createElement('dialog');
-    modal.id = 'ios-install-dialog';
+    modal.id = id;
     modal.className = 'ios-install-modal';
     modal.innerHTML = `
       <div class="modal-card">
-        <button type="button" class="modal-close-btn" id="close-ios-install" aria-label="Fechar">✕</button>
+        <button type="button" class="modal-close-btn" id="close-ios-install" aria-label="${t.close}">✕</button>
         <div class="modal-header">
           <div class="support-icon-badge" aria-hidden="true">📲</div>
-          <h3>Instalar no iPhone / iPad</h3>
+          <h3>${t.iosTitle}</h3>
         </div>
         <div class="modal-body">
-          <p class="modal-lead">Tenha a Bíblia Sagrada completa na tela inicial do seu aparelho para ler mesmo sem conexão de internet:</p>
+          <p class="modal-lead">${t.iosLead}</p>
           <ol class="ios-steps-list">
-            <li>Toque no botão de <strong>Compartilhar</strong> do Safari <span class="ios-share-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span> (na barra inferior do navegador).</li>
-            <li>Role as opções e selecione <strong>Adicionar à Tela de Início</strong> (ícone com um sinal <strong>+</strong>).</li>
-            <li>Toque em <strong>Adicionar</strong> no canto superior direito.</li>
+            <li>${t.iosStep1} <span class="ios-share-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span> ${t.iosStep1End}</li>
+            <li>${t.iosStep2}</li>
+            <li>${t.iosStep3}</li>
           </ol>
-          <p class="modal-gratitude">Pronto! O ícone da Online Bíblia será criado e funcionará sem internet!</p>
+          <p class="modal-gratitude">${t.iosDone}</p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="modal-secondary-btn" id="dismiss-ios-install">Entendi</button>
+          <button type="button" class="modal-secondary-btn" id="dismiss-ios-install">${t.ok}</button>
         </div>
       </div>
     `;
@@ -201,7 +255,7 @@ async function triggerPwaInstall() {
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === 'accepted') {
-        showPwaToast('📲 Instalando a Online Bíblia...');
+        showPwaToast(text().installing);
         // Download all files immediately
         downloadBibleDataOffline();
       }
@@ -210,7 +264,7 @@ async function triggerPwaInstall() {
   } else if (isIosDevice() && !isRunningStandalone()) {
     showIosInstallModal();
   } else if (isRunningStandalone()) {
-    showPwaToast('✓ A Bíblia já está instalada no seu aparelho!');
+    showPwaToast(text().alreadyInstalled);
   } else {
     // If not supported natively or prompt expired, ensure offline files are saved
     downloadBibleDataOffline();
@@ -244,11 +298,11 @@ function setupPwaUI() {
 function initPwa() {
   // Check online/offline network transitions
   window.addEventListener('online', () => {
-    showPwaToast('✓ Conexão com a internet restabelecida.', 3000);
+    showPwaToast(text().online, 3000);
   });
 
   window.addEventListener('offline', () => {
-    showPwaToast('📡 Modo Offline ativado. Você pode continuar lendo todos os 66 livros da Bíblia sem internet.', 6000);
+    showPwaToast(text().offline, 6000);
   });
 
   // Capture beforeinstallprompt
@@ -262,7 +316,7 @@ function initPwa() {
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     updateOfflineStatusUI();
-    showPwaToast('🎉 Online Bíblia instalada com sucesso! A Bíblia completa está pronta para você ler offline.');
+    showPwaToast(text().installed);
     downloadBibleDataOffline();
   });
 
@@ -278,7 +332,7 @@ function initPwa() {
             if (installingWorker) {
               installingWorker.onstatechange = () => {
                 if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  showPwaToast('Nova versão disponível. Atualizando em segundo plano...');
+                  showPwaToast(text().updating);
                 }
               };
             }

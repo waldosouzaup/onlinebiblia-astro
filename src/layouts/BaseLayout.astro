@@ -142,22 +142,24 @@ if (equivalentUrl) {
 
     <ClientRouter />
   </head>
-  <body data-page={page} class:list={[{ 'is-reading-mode': isReadingPage }]}>
+  <body data-page={page}>
     <slot />
     <SiteFooter lang={lang === 'en' ? 'en' : 'pt'} showNav={isReadingPage} />
 
     <!-- Back to Top floating button -->
-    <button
-      id="back-to-top"
-      type="button"
-      class="back-to-top-btn"
-      aria-label="Voltar ao topo da página"
-      title="Voltar ao topo"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 19V5M5 12l7-7 7 7"/>
-      </svg>
-    </button>
+    {!isReadingPage && (
+      <button
+        id="back-to-top"
+        type="button"
+        class="back-to-top-btn"
+        aria-label={lang === 'en' ? 'Back to top' : 'Voltar ao topo da página'}
+        title={lang === 'en' ? 'Back to top' : 'Voltar ao topo'}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 19V5M5 12l7-7 7 7"/>
+        </svg>
+      </button>
+    )}
 
     <script>
       import '../scripts/theme.js';

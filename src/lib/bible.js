@@ -119,6 +119,14 @@ export function getAvailableVersions() {
   }));
 }
 
+// Quantidade de versículos de cada capítulo (usada pelo seletor para validar referências)
+export function getVerseCounts(lang, order) {
+  const source = lang === 'en' ? enNivRaw : versions.nvi.data;
+  return source[order - 1].chapters.map((chapter) =>
+    Array.isArray(chapter) ? chapter.length : chapter.verses.length,
+  );
+}
+
 // Portuguese chapter retrieval
 export function getChapter(bookSlug, chapterNumber, version = 'nvi') {
   const book = getBook(bookSlug);

@@ -1,0 +1,56 @@
+---
+import '../../styles/reader.css';
+import ReaderBar from './ReaderBar.astro';
+import ChapterEnd from './ChapterEnd.astro';
+import { stringsFor } from '../../lib/reader-strings.js';
+
+const { model } = Astro.props;
+const s = stringsFor(model.lang);
+const { book, chapter, verses } = model;
+
+const clientData = JSON.stringify({
+  books: model.books,
+  bookSlug: book.slug,
+  chapter,
+  base: s.base,
+  prev: model.prev,
+  next: model.next,
+}).replaceAll('<', '\\u003c');
+---
+
+<div class="rd" data-reader data-lang={model.lang} data-book={book.name} data-chapter={chapter} data-version={model.versionLabel}>
+  <a class="rd-skip" href="#rd-text">{s.skip}</a>
+  <ReaderBar model={model} />
+
+  <main class="rd-main" data-swipe-surface>
+    <article class="rd-page" data-reader-page>
+      <header class="rd-opening">
+        <p class="rd-eyebrow">{book.testamentName} · {book.group}</p>
+        <h1 class="rd-title">
+          <button type="button" class="rd-title-book" data-open-picker="books" aria-haspopup="dialog" title={s.openBooks}>{book.name}</button>
+          <button type="button" class="rd-title-num" data-open-picker="chapters" aria-haspopup="dialog" title={s.openChapters}>{chapter}</button>
+        </h1>
+      </header>
+
+      <div class="rd-text" id="rd-text" data-verses tabindex="-1">
+        {verses.map((v) =>
+          v.text ? (
+            <p class="rd-verse" id={`verse-${v.verse}`} data-verse={v.verse}>
+              <button type="button" class="rd-num" aria-pressed="false" aria-label={s.verseLabel(v.verse)}>{v.verse}</button>
+              <span class="rd-words">{v.text}</span>
+            </p>
+          ) : (
+            <p class="rd-verse is-omitted" id={`verse-${v.verse}`} data-verse={v.verse}>
+              <span class="rd-num">{v.verse}</span>
+              <span class="rd-omitted">{s.omitted}</span>
+            </p>
+          ),
+        )}
+      </div>
+    </article>
+
+    <ChapterEnd model={model} />
+  </main>
+
+  <script is:inline type="application/json" data-reader-data set:html={clientData}></script>
+</div>

@@ -1,0 +1,47 @@
+---
+import { stringsFor } from '../../lib/reader-strings.js';
+
+const { model } = Astro.props;
+const s = stringsFor(model.lang);
+const { book, chapter, prev, next } = model;
+const chapters = Array.from({ length: book.chaptersCount }, (_, i) => i + 1);
+---
+
+<nav class="rd-end" data-chapter-end aria-label={s.endLabel}>
+  {next && (
+    <a class="rd-next" href={next.url} rel="next" data-nav="next" data-astro-prefetch="load">
+      <span class="rd-kicker">{s.upNext}</span>
+      <span class="rd-next-name">{next.label}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </a>
+  )}
+  {prev && (
+    <a class="rd-prev" href={prev.url} rel="prev" data-nav="prev" data-astro-prefetch="load">← {prev.label}</a>
+  )}
+
+  {book.chaptersCount > 1 && (
+    <details class="rd-chapters">
+      <summary>{s.allChapters(book.name)}</summary>
+      <ol>
+        {chapters.map((number) => (
+          <li>
+            <a
+              href={`${book.hubUrl}${number}/`}
+              data-nav="jump"
+              aria-current={number === chapter ? 'page' : undefined}
+              aria-label={`${book.name} ${number}`}
+            >{number}</a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )}
+  <a class="rd-hub" href={book.hubUrl}>{s.bookPage(book.name)}</a>
+
+  <ol class="rd-crumbs" aria-label={s.crumbs}>
+    {model.lang === 'pt' && <li><a href="/">{s.crumbHome}</a></li>}
+    <li><a href={`${s.base}/`}>{s.crumbBible}</a></li>
+    <li><a href={book.hubUrl}>{book.name}</a></li>
+    <li aria-current="page">{s.chapterWord(chapter)}</li>
+  </ol>
+</nav>

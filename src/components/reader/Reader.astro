@@ -3,6 +3,7 @@ import '../../styles/reader.css';
 import ReaderBar from './ReaderBar.astro';
 import ChapterEnd from './ChapterEnd.astro';
 import SelectionBar from './SelectionBar.astro';
+import BookPicker from './BookPicker.astro';
 import { stringsFor } from '../../lib/reader-strings.js';
 
 const { model } = Astro.props;
@@ -54,6 +55,7 @@ const clientData = JSON.stringify({
   </main>
 
   <SelectionBar lang={model.lang} />
+  <BookPicker lang={model.lang} />
 
   <script is:inline type="application/json" data-reader-data set:html={clientData}></script>
 </div>

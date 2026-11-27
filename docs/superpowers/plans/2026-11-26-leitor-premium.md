@@ -3197,7 +3197,8 @@ export function initSelection({ root, signal, strings }) {
     selected = [verse];
     anchor = verse;
     render();
-    requestAnimationFrame(() => lines.get(verse).scrollIntoView({ block: 'center', behavior: 'instant' }));
+    // Alinha como a rolagem nativa para âncoras; o scroll-margin do CSS leva o versículo ao meio da tela.
+    requestAnimationFrame(() => lines.get(verse).scrollIntoView({ block: 'start', behavior: 'instant' }));
   }
 
   // Evita que Shift + clique marque texto.
@@ -3307,6 +3308,8 @@ Acrescentar a `reader.css`:
 
 /* ===== Seleção ===== */
 .rd-verse:not(.is-omitted) { cursor: pointer; transition: background-color var(--dur-press) var(--ease-out); }
+/* 80px é o scroll-padding da página: o versículo alvo pousa a 40% da altura. */
+.rd-verse { scroll-margin-block-start: calc(40vh - 80px); }
 .rd-verse.is-selected { background: var(--accent-soft); }
 .rd-text .rd-verse.is-selected .rd-num { color: var(--gold); }
 
@@ -3708,7 +3711,8 @@ export function initPicker({ root, signal, strings, data, sheets, nav }) {
       ...books.map((book) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.dataset.book = book.slug;
+        // Não usar data-book: a raiz do leitor já tem esse atributo.
+        button.dataset.pickerBook = book.slug;
         button.textContent = book.name;
         if (book === current) button.setAttribute('aria-current', 'true');
         return item(button);
@@ -3809,9 +3813,9 @@ export function initPicker({ root, signal, strings, data, sheets, nav }) {
   dialog.addEventListener(
     'click',
     (event) => {
-      const bookButton = event.target.closest('[data-book]');
+      const bookButton = event.target.closest('[data-picker-book]');
       if (bookButton) {
-        show('chapters', data.books.find((book) => book.slug === bookButton.dataset.book));
+        show('chapters', data.books.find((book) => book.slug === bookButton.dataset.pickerBook));
         return;
       }
       const filterButton = event.target.closest('[data-filter]');

@@ -96,3 +96,13 @@ test('voltar no navegador continua funcionando após selecionar', async ({ page 
   await page.goBack();
   await expect(page.locator('h1')).toHaveText(/Salmos\s+23/);
 });
+
+test('a rolagem nativa do navegador pousa no mesmo lugar', async ({ page }) => {
+  await openReader(page, '/biblia/salmos/119/#verse-100');
+  // Quando a página demora, o navegador rola até a âncora depois do leitor.
+  const position = () =>
+    page.locator('#verse-100').evaluate((el) => el.getBoundingClientRect().top / innerHeight);
+  await page.evaluate(() => document.getElementById('verse-100').scrollIntoView({ behavior: 'instant' }));
+  expect(await position()).toBeGreaterThan(0.3);
+  expect(await position()).toBeLessThan(0.5);
+});

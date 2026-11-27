@@ -115,7 +115,8 @@ export function initSelection({ root, signal, strings }) {
     selected = [verse];
     anchor = verse;
     render();
-    requestAnimationFrame(() => lines.get(verse).scrollIntoView({ block: 'center', behavior: 'instant' }));
+    // Alinha como a rolagem nativa para âncoras; o scroll-margin do CSS leva o versículo ao meio da tela.
+    requestAnimationFrame(() => lines.get(verse).scrollIntoView({ block: 'start', behavior: 'instant' }));
   }
 
   // Evita que Shift + clique marque texto.

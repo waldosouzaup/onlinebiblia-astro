@@ -84,3 +84,16 @@ test('sem JavaScript o texto e os links funcionam', async ({ browser, baseURL })
   await expect(page).toHaveURL(/\/biblia\/salmos\/24\/$/);
   await context.close();
 });
+
+test('o nome do livro recebe o próprio toque, apesar do numeral grande', async ({ page }) => {
+  await page.goto('/biblia/salmos/23/');
+  await page.evaluate(() => document.fonts.ready);
+  const hits = await page.locator('.rd-title-book').evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    return [0.1, 0.5, 0.9].map((part) => {
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height * part);
+      return hit.closest('button')?.className;
+    });
+  });
+  expect(hits).toEqual(['rd-title-book', 'rd-title-book', 'rd-title-book']);
+});

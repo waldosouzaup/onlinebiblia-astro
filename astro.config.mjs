@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import swPrecache from './integrations/sw-precache.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -32,5 +33,6 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.includes('/404') && !page.includes('/offline'),
     }),
+    swPrecache(),
   ],
 });

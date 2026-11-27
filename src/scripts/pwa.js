@@ -117,7 +117,7 @@ async function downloadBibleDataOffline() {
 
   try {
     const dataCache = await caches.open('onlinebiblia-data-v1');
-    const coreCache = await caches.open('onlinebiblia-core-v1');
+    const coreCache = await caches.open('onlinebiblia-core-v2');
 
     // Pre-cache core shell
     const coreUrls = [

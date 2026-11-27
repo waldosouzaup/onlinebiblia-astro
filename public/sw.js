@@ -1,5 +1,7 @@
 // Service Worker for Online Bíblia (PWA & Offline First)
-const CACHE_NAME = 'onlinebiblia-core-v1';
+const CACHE_NAME = 'onlinebiblia-core-v2';
+// Preenchido na compilação por integrations/sw-precache.js
+const BUILD_ASSETS = /*__BUILD_ASSETS__*/[];
 const DATA_CACHE_NAME = 'onlinebiblia-data-v1';
 
 // Core Application Shell
@@ -44,7 +46,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       // 1. Cache core shell
-      await precacheList(CACHE_NAME, CORE_ASSETS);
+      await precacheList(CACHE_NAME, [...CORE_ASSETS, ...BUILD_ASSETS]);
 
       // 2. Cache complete Bible database for full offline reading
       await precacheList(DATA_CACHE_NAME, BIBLE_DATA_ASSETS);
@@ -82,6 +84,34 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const SLOW_NETWORK_MS = 3500;
+
+// A página offline só aparece quando a busca falha de fato.
+async function handleNavigation(request, network) {
+  let timer;
+  const slow = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), SLOW_NETWORK_MS);
+  });
+  try {
+    const first = await Promise.race([network, slow]);
+    if (first) return first;
+    // Rede lenta: usa a cópia, se houver; sem cópia, continua esperando.
+    return (await caches.match(request)) || (await network);
+  } catch (_) {
+    return (
+      (await caches.match(request)) ||
+      (await caches.match('/offline.html')) ||
+      (await caches.match('/')) ||
+      new Response('Modo Offline — Abra o aplicativo conectado para sincronizar.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      })
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Fetch Event
 self.addEventListener('fetch', (event) => {
   const request = event.request;
@@ -92,77 +122,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle Google Fonts (Cache First, background network)
-  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        try {
-          const res = await fetch(request);
-          if (res && res.status === 200) {
-            cache.put(request, res.clone());
-          }
-          return res;
-        } catch (_) {
-          return cached;
-        }
-      })
-    );
-    return;
-  }
-
   // Only handle same-origin requests beyond this point
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // 1. HTML Page Navigations (Network first -> Cache fallback -> Offline Reader fallback)
+  // 1. HTML Page Navigations
   if (request.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        try {
-          // Attempt network fetch with 3.5s timeout for slow mobile connections
-          const fetchPromise = fetch(request);
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('Network timeout')), 3500)
-          );
-          const response = await Promise.race([fetchPromise, timeoutPromise]);
-
-          if (response && response.status === 200) {
-            const cache = await caches.open(CACHE_NAME);
-            cache.put(request, response.clone());
-            return response;
-          }
-          throw new Error('Network returned non-200');
-        } catch (err) {
-          // Network failed or offline: check if this specific page is in cache
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-
-          // If navigation is for a Bible chapter or book, serve offline.html shell!
-          // offline.html dynamically extracts the book and chapter from the URL
-          // and renders it directly from the cached bible-pt.json or bible-en.json.
-          const offlineShell = await caches.match('/offline.html');
-          if (offlineShell) {
-            return offlineShell;
-          }
-
-          // Fallback root page
-          const fallbackHome = await caches.match('/');
-          if (fallbackHome) {
-            return fallbackHome;
-          }
-
-          return new Response('Modo Offline — Abra o aplicativo conectado para sincronizar.', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          });
-        }
-      })()
-    );
+    const network = fetch(request).then(async (response) => {
+      if (response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      // Redirecionamentos e erros do servidor seguem como vieram.
+      return response;
+    });
+    event.waitUntil(network.catch(() => {}));
+    event.respondWith(handleNavigation(request, network));
     return;
   }
 
@@ -248,7 +224,7 @@ self.addEventListener('message', async (event) => {
   }
 
   if (data.type === 'FORCE_DOWNLOAD_ALL') {
-    await precacheList(CACHE_NAME, CORE_ASSETS);
+    await precacheList(CACHE_NAME, [...CORE_ASSETS, ...BUILD_ASSETS]);
     await precacheList(DATA_CACHE_NAME, BIBLE_DATA_ASSETS);
     event.source?.postMessage({
       type: 'FORCE_DOWNLOAD_SUCCESS',

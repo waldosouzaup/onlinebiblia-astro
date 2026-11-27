@@ -1,6 +1,7 @@
 import { stringsFor } from '../../lib/reader-strings.js';
 import { initChrome } from './chrome.js';
 import { initNavigation } from './navigation.js';
+import { initSelection } from './selection.js';
 
 let mounted = null;
 
@@ -29,6 +30,7 @@ function mount() {
   document.addEventListener('pointerdown', () => root.removeAttribute('data-keyboard'), { capture: true, signal });
 
   ctx.nav = initNavigation(ctx);
+  ctx.selection = initSelection(ctx);
   initChrome(ctx);
 
   root.setAttribute('data-ready', '');

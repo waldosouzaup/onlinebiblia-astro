@@ -7,10 +7,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "astro build && playwright test",
+    "seo:baseline": "astro build && node tests/seo/seo-check.js snapshot",
+    "test:seo": "astro build && node tests/seo/seo-check.js compare"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^5.14.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

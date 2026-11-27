@@ -19,3 +19,7 @@ pnpm-debug.log*
 Thumbs.db
 .claude/
 
+# Testes
+test-results/
+playwright-report/
+tests/seo/baseline.json

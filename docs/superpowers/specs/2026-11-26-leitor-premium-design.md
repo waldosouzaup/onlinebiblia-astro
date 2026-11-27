@@ -165,7 +165,7 @@ No primeiro e no último capítulo da Bíblia, a seta sem destino fica desativad
 - A comparação tenta primeiro com acento e depois sem: `jó` é Jó e `jo` é João.
 - Capítulo ou versículo inexistente mostra o limite (por exemplo, "João tem 21 capítulos").
 - No celular, o teclado só aparece se a pessoa tocar no campo. No computador, o campo já abre ativo.
-- No celular, a folha fecha arrastando pela alça ou pelo cabeçalho (mais de 40% da altura ou velocidade acima de 0,11px/ms), tocando fora ou no botão de fechar.
+- No celular, a folha fecha arrastando pela alça ou pelo cabeçalho (mais de 40% da altura, ou pelo menos 24px a mais de 0,11px/ms), tocando fora ou no botão de fechar.
 - Usa `<dialog>`, com foco preso e devolvido ao botão de origem. A página atrás não rola.
 
 ## 8. Painel Aa

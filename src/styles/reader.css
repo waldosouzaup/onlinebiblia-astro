@@ -140,6 +140,25 @@ html:has([data-reader]) {
 .rd-title .rd-title-book { position: relative; z-index: 1; font-size: clamp(32px, 6.5vw, 48px); line-height: 1.15; overflow-wrap: anywhere; }
 .rd-title .rd-title-num { font-size: clamp(88px, 18vw, 152px); font-variant-numeric: lining-nums; line-height: 0.9; }
 
+/* Aviso suave de que o numeral abre a lista de capítulos. Fica acima do desenho do numeral, que transborda. */
+.rd .rd-chapters-hint {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-top: calc(var(--space-2) * -1);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.rd-chapters-hint svg { width: 16px; height: 16px; }
+
 .rd-text {
   color: var(--reading-color);
   font-family: var(--reading-font);
@@ -250,7 +269,7 @@ body:has([data-reader]) .site-footer [hidden] { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
   .rd :is(.rd-brand, .rd-version, .rd-aa, .rd-chapnav a, .rd-chapnav button, .rd-title button):hover { background: var(--surface-soft); }
-  .rd :is(.rd-prev, .rd-hub, .rd-chapters summary, .rd-crumbs a):hover { color: var(--accent-strong); }
+  .rd :is(.rd-prev, .rd-hub, .rd-chapters summary, .rd-crumbs a, .rd-chapters-hint):hover { color: var(--accent-strong); }
   .rd .rd-next:hover { background: var(--surface-soft); }
 }
 
@@ -607,4 +626,71 @@ html:has(dialog[data-sheet][open]) { overflow: hidden; }
     transform-origin: top right;
   }
   .rd-sheet.rd-options::backdrop { background: transparent; }
+}
+
+/* ===== Leitura offline sem os dados baixados ===== */
+.rd-offline-error {
+  max-width: calc(var(--reading-size) * 30);
+  margin: 28vh auto 0;
+  padding: 0 var(--space-5);
+  color: var(--ink);
+  font-family: var(--reading-font);
+  font-size: var(--reading-size);
+  line-height: var(--reading-line-height);
+  text-align: center;
+}
+.rd-offline-error[hidden] { display: none; }
+.rd-offline-error a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); font-family: var(--ui-font); font-size: 14px; }
+
+/* ===== Voltar ao topo: pequeno, no canto, só depois de ler mais de uma tela ===== */
+.rd .rd-totop {
+  position: fixed;
+  right: max(var(--space-2), env(safe-area-inset-right));
+  bottom: calc(var(--space-2) + var(--rd-safe-bottom));
+  z-index: 29;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out), translate var(--dur-ui) var(--ease-out), visibility 0s linear var(--dur-ui);
+}
+/* O círculo visível é menor que a área de toque (44px). */
+.rd .rd-totop::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.rd .rd-totop svg { position: relative; width: 16px; height: 16px; }
+.rd[data-scrolled] .rd-totop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+/* No celular, sobe para não cobrir a barra de capítulos enquanto ela estiver à vista. */
+.rd[data-scrolled]:not([data-chrome-hidden]) .rd-totop { translate: 0 calc(-1 * (44px + var(--space-3))); }
+.rd[data-scrolled][data-selecting] .rd-totop { opacity: 0; visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .rd .rd-totop:hover { color: var(--accent-strong); }
+}
+@media (min-width: 760px) {
+  .rd .rd-totop { right: var(--space-5); bottom: var(--space-5); }
+  .rd[data-scrolled]:not([data-chrome-hidden]) .rd-totop { translate: none; }
+  .rd[data-scrolled][data-selecting] .rd-totop { opacity: 1; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd .rd-totop { transform: none; transition: opacity var(--dur-ui) var(--ease-out), visibility 0s linear var(--dur-ui); }
+  .rd[data-scrolled]:not([data-chrome-hidden]) .rd-totop { transition-delay: 0s; }
 }

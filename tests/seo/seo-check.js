@@ -28,7 +28,8 @@ function extract(html) {
 
 async function collect() {
   const files = (await readdir(dist, { recursive: true })).map((f) => f.replaceAll('\\', '/'));
-  const html = files.filter((f) => f.endsWith('.html'));
+  // As páginas de leitura offline não são indexáveis: ficam fora da contagem.
+  const html = files.filter((f) => f.endsWith('.html') && !f.startsWith('offline'));
   const chapters = {};
   for (const file of html.filter((f) => CHAPTER.test(f)).sort()) {
     chapters[file] = extract(await readFile(path.join(dist, file), 'utf8'));

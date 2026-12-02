@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/reader.css';
+import { stringsFor } from '../lib/reader-strings.js';
+
+const { lang } = Astro.props;
+const s = stringsFor(lang);
+---
+
+<BaseLayout
+  title={s.offlineTitle}
+  description={s.offlineDescription}
+  page={lang === 'en' ? 'bible-en' : 'biblia'}
+  isReadingPage={true}
+  noindex={true}
+>
+  <div data-offline-shell data-lang={lang}>
+    <div class="rd-offline-error" data-offline-error hidden>
+      <p>{s.offlineMissing}</p>
+      <a href={s.home}>{s.offlineBack}</a>
+    </div>
+  </div>
+  <script>
+    import '../scripts/offline-shell.js';
+  </script>
+</BaseLayout>

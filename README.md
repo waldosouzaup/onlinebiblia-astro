@@ -142,14 +142,21 @@ src/
   components/SiteHeader.astro
   components/reader/          marcação do leitor de capítulos
   layouts/BaseLayout.astro
-  lib/                        dados, referências e textos do leitor
+  lib/                        dados, referências, textos e gerador do leitor (reader-render.js)
   pages/index.astro
   pages/concordancia.astro
   scripts/reader/             comportamento do leitor
   scripts/concordance.js
   scripts/theme.js
   styles/                     tokens, fontes, leitor e demais páginas
-integrations/sw-precache.js   lista de arquivos para uso offline
+integrations/sw-precache.js   lista de arquivos e páginas para uso offline
+```
+
+### Leitura offline
+
+O leitor é gerado por `src/lib/reader-render.js`, que roda no servidor (páginas) e no navegador (`src/scripts/offline-shell.js`). Capítulos que não estão guardados são montados no aparelho a partir de `/data/bible-*.json`, com o mesmo código, então ficam idênticos aos online. O service worker (`public/sw.js`) busca páginas na rede primeiro e só usa o guardado quando a rede falha.
+
+```text
 public/data/
   bible-pt.json
   bible-en.json

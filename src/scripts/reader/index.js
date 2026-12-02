@@ -15,7 +15,7 @@ function unmount() {
   mounted = null;
 }
 
-function mount() {
+export function mount() {
   const root = document.querySelector('[data-reader]');
   if (!root || mounted?.root === root) return;
   unmount();

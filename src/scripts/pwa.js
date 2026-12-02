@@ -106,6 +106,26 @@ async function checkBibleCacheStatus() {
   }
 }
 
+// O service worker sabe a lista completa de arquivos da versão atual: pedir a ele garante
+// que o que fica guardado é o mesmo que ele guarda na instalação.
+function askServiceWorkerToDownload() {
+  const worker = navigator.serviceWorker?.controller;
+  if (!worker) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => finish(false), 180000);
+    const finish = (ok) => {
+      clearTimeout(timer);
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+      resolve(ok);
+    };
+    const onMessage = (event) => {
+      if (event.data?.type === 'FORCE_DOWNLOAD_SUCCESS') finish(true);
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    worker.postMessage({ type: 'FORCE_DOWNLOAD_ALL' });
+  });
+}
+
 // Download and cache complete Bible data
 async function downloadBibleDataOffline() {
   if (!('caches' in window)) return;
@@ -115,21 +135,30 @@ async function downloadBibleDataOffline() {
     b.classList.add('is-syncing');
   });
 
+  if (await askServiceWorkerToDownload()) {
+    isOfflineReady = true;
+    updateOfflineStatusUI();
+    showPwaToast(text().downloaded);
+    return;
+  }
+
   try {
     const dataCache = await caches.open('onlinebiblia-data-v1');
-    const coreCache = await caches.open('onlinebiblia-core-v2');
+    const coreCache = await caches.open('onlinebiblia-core-v3');
 
     // Pre-cache core shell
     const coreUrls = [
       '/',
+      '/en/',
       '/biblia/',
       '/en/bible/',
       '/concordancia/',
-      '/offline.html',
+      '/offline-pt/',
+      '/offline-en/',
       '/site.webmanifest',
-      '/favicon.svg',
-      '/icon-192.png',
-      '/icon-512.png'
+      '/favicon.svg?v=2',
+      '/icon-192.png?v=2',
+      '/icon-512.png?v=2'
     ];
     await Promise.all(
       coreUrls.map(async (url) => {

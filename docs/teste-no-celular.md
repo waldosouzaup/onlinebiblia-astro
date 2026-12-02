@@ -15,5 +15,7 @@ Testes automáticos não substituem um aparelho real. Faça no iPhone (Safari) e
 | 9 | Abra o Aa e aumente o texto ao máximo | Nada passa das laterais |
 | 10 | Gire o aparelho | Nada fica atrás do recorte da tela |
 | 11 | Instale na tela inicial e abra | As barras não ficam atrás da barra de status nem da barra de gestos |
-| 12 | Ative o modo avião e reabra um capítulo já visitado | Abre com a mesma aparência |
-| 13 | Dê zoom com dois dedos | O zoom funciona e não troca de capítulo |
+| 12 | Abra o site com internet por alguns segundos, ative o modo avião e abra um capítulo **que nunca abriu** | Abre com a mesma aparência da versão online, e dá para trocar de capítulo |
+| 13 | Ainda sem internet, toque em "Capítulos" e em "Página do livro" | A lista e a página do livro abrem normalmente |
+| 14 | Dê zoom com dois dedos | O zoom funciona e não troca de capítulo |
+| 15 | Leia até passar de uma tela e toque na seta do canto inferior direito | Volta ao topo, sem cobrir a barra de capítulos |

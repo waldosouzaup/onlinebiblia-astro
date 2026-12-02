@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Reader from '../../../components/reader/Reader.astro';
 import { getAllChapterPaths } from '../../../lib/bible.js';
 import { getReaderModel } from '../../../lib/reader-model.js';
+import { stringsFor } from '../../../lib/reader-strings.js';
 
 export async function getStaticPaths() {
   return getAllChapterPaths();
@@ -77,7 +78,7 @@ const chapterSchema = {
 ---
 
 <BaseLayout
-  title={`${book.name} ${chapter} — Bíblia Sagrada NVI | Online Bíblia`}
+  title={stringsFor('pt').pageTitle(book.name, chapter)}
   description={seoDescription}
   page="biblia"
   isReadingPage={true}

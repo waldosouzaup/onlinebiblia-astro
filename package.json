@@ -11,7 +11,8 @@
     "test": "node --test \"tests/unit/**/*.test.js\"",
     "test:e2e": "astro build && playwright test",
     "seo:baseline": "astro build && node tests/seo/seo-check.js snapshot",
-    "test:seo": "astro build && node tests/seo/seo-check.js compare"
+    "test:seo": "astro build && node tests/seo/seo-check.js compare",
+    "icons": "node tools/build-icons.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

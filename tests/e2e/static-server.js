@@ -15,7 +15,8 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json',
 };
 
-export function startServer(port, root = 'dist') {
+/** `rewrite(pathname, body)` permite alterar uma resposta HTML, para simular uma nova publicação. */
+export function startServer(port, root = 'dist', { rewrite } = {}) {
   const base = path.resolve(root);
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -33,7 +34,8 @@ export function startServer(port, root = 'dist') {
         }
         file = path.join(file, 'index.html');
       }
-      const body = await readFile(file);
+      let body = await readFile(file);
+      if (rewrite && file.endsWith('.html')) body = rewrite(url.pathname, body);
       res
         .writeHead(200, {
           'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream',

@@ -97,3 +97,25 @@ test('o nome do livro recebe o próprio toque, apesar do numeral grande', async 
   });
   expect(hits).toEqual(['rd-title-book', 'rd-title-book', 'rd-title-book']);
 });
+
+for (const [url, label] of [['/biblia/salmos/23/', 'Capítulos'], ['/en/bible/psalms/23/', 'Chapters']]) {
+  test(`aviso "${label}" abaixo do numeral abre os capítulos`, async ({ page }) => {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    const hint = page.locator('.rd-chapters-hint');
+    await expect(hint).toHaveText(label);
+    // O h1 continua só com o nome e o número: o SEO depende disso.
+    await expect(page.locator('h1')).not.toContainText(label);
+    // Fica abaixo do numeral e recebe o próprio toque.
+    const { numBottom, hintTop, hit } = await page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const hint = box('.rd-chapters-hint');
+      const target = document.elementFromPoint(hint.x + hint.width / 2, hint.y + hint.height / 2);
+      return { numBottom: box('.rd-title-num').bottom, hintTop: hint.top, hit: target.closest('button')?.className };
+    });
+    expect(hintTop).toBeGreaterThanOrEqual(numBottom - 16);
+    expect(hit).toBe('rd-chapters-hint');
+    await hint.click();
+    await expect(page.locator('[data-sheet="picker"] [data-picker-chapters] a')).toHaveCount(150);
+  });
+}

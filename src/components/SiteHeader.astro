@@ -1,4 +1,5 @@
 ---
+import { BRAND_PATHS, BRAND_VIEWBOX } from "../lib/brand-mark.js";
 const { active = "biblia" } = Astro.props;
 const isEn = active === "bible-en";
 ---
@@ -7,20 +8,11 @@ const isEn = active === "bible-en";
   <div class="header-inner shell">
     <a class="brand" href={isEn ? "/en/" : "/"} aria-label={isEn ? "Online Bible — Home" : "Online Bíblia — página inicial"}>
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none"
-          ><path
-            d="M5.5 7.5c4.8-1.6 8.3-.8 10.5 1.6v17c-2.2-2.4-5.7-3.2-10.5-1.6v-17Z"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linejoin="round"></path><path
-            d="M26.5 7.5C21.7 5.9 18.2 6.7 16 9.1v17c2.2-2.4 5.7-3.2 10.5-1.6v-17Z"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linejoin="round"></path><path
-            d="M16 9v17"
-            stroke="currentColor"
-            stroke-width="1.7"></path></svg
-        >
+        <svg viewBox={BRAND_VIEWBOX} fill="none">
+          {BRAND_PATHS.map((d) => (
+            <path d={d} stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          ))}
+        </svg>
       </span>
       <span class="brand-copy">
         {isEn ? (

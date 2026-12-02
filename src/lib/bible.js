@@ -3,6 +3,7 @@ import nviRaw from '../data/bibles/nvi.json';
 import acfRaw from '../data/bibles/acf.json';
 import aaRaw from '../data/bibles/aa.json';
 import enNivRaw from '../data/bibles/en_niv.json';
+import { enrichBooks } from './reader-model-core.js';
 
 const versions = {
   nvi: { label: 'NVI', name: 'Nova Versão Internacional', data: nviRaw },
@@ -11,26 +12,8 @@ const versions = {
   en_niv: { label: 'NIV', name: 'New International Version', data: enNivRaw },
 };
 
-// English testament groups mapping
-const ENGLISH_GROUPS = {
-  'Pentateuco': 'Pentateuch',
-  'Históricos': 'Historical Books',
-  'Poéticos e Sapienciais': 'Poetry & Wisdom',
-  'Profetas Maiores': 'Major Prophets',
-  'Profetas Menores': 'Minor Prophets',
-  'Evangelhos': 'Gospels',
-  'Histórico': 'History',
-  'Cartas Paulinas': 'Pauline Epistles',
-  'Cartas Gerais': 'General Epistles',
-  'Profético': 'Apocalyptic / Prophecy',
-};
-
-// Add English metadata
-const booksWithEn = booksMeta.map((b) => ({
-  ...b,
-  testamentNameEn: b.testament === 'old' ? 'Old Testament' : 'New Testament',
-  groupEn: ENGLISH_GROUPS[b.group] || b.group,
-}));
+// Livros com os nomes e grupos em inglês (mesma fonte usada pela leitura offline)
+const booksWithEn = enrichBooks(booksMeta);
 
 // Quick map for Portuguese and alias lookup
 const aliasMap = new Map();

@@ -1,20 +1,27 @@
 // Service Worker for Online Bíblia (PWA & Offline First)
-const CACHE_NAME = 'onlinebiblia-core-v2';
-// Preenchido na compilação por integrations/sw-precache.js
+const CACHE_NAME = 'onlinebiblia-core-v3';
+// Preenchidos na compilação por integrations/sw-precache.js
 const BUILD_ASSETS = /*__BUILD_ASSETS__*/[];
+// Páginas de livros (66 em português e 66 em inglês)
+const BUILD_PAGES = /*__BUILD_PAGES__*/[];
+
+// Páginas que montam o leitor offline para capítulos que não estão guardados
+const SHELLS = { pt: '/offline-pt/', en: '/offline-en/' };
 const DATA_CACHE_NAME = 'onlinebiblia-data-v1';
 
 // Core Application Shell
 const CORE_ASSETS = [
   '/',
+  '/en/',
   '/biblia/',
   '/en/bible/',
   '/concordancia/',
-  '/offline.html',
+  '/offline-pt/',
+  '/offline-en/',
   '/site.webmanifest',
-  '/favicon.svg',
-  '/icon-192.png',
-  '/icon-512.png'
+  '/favicon.svg?v=2',
+  '/icon-192.png?v=2',
+  '/icon-512.png?v=2'
 ];
 
 // Full Bible & App Data Files (Offline capability for all 66 books and 1,189 chapters)
@@ -46,7 +53,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       // 1. Cache core shell
-      await precacheList(CACHE_NAME, [...CORE_ASSETS, ...BUILD_ASSETS]);
+      await precacheList(CACHE_NAME, [...CORE_ASSETS, ...BUILD_PAGES, ...BUILD_ASSETS]);
 
       // 2. Cache complete Bible database for full offline reading
       await precacheList(DATA_CACHE_NAME, BIBLE_DATA_ASSETS);
@@ -85,9 +92,35 @@ self.addEventListener('activate', (event) => {
 });
 
 const SLOW_NETWORK_MS = 3500;
+const CHAPTER_PATH = /^\/(biblia|en\/bible)\/[^/]+\/\d+\/?$/;
 
-// A página offline só aparece quando a busca falha de fato.
-async function handleNavigation(request, network) {
+const isPage = (request, url) =>
+  request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+
+// Sem rede: página guardada, senão o leitor offline (capítulos), senão o início.
+async function offlineResponse(request, url) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  if (CHAPTER_PATH.test(url.pathname)) {
+    const shell = await caches.match(url.pathname.startsWith('/en/') ? SHELLS.en : SHELLS.pt);
+    if (shell) return shell;
+  }
+  if (request.mode === 'navigate') {
+    return (
+      (await caches.match('/')) ||
+      new Response('Modo Offline — Abra o aplicativo conectado para sincronizar.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      })
+    );
+  }
+  return Response.error();
+}
+
+// Páginas: rede primeiro, para nunca mostrar uma versão antiga com internet.
+// A tela offline só aparece quando a busca falha de fato.
+async function settlePage(request, url, network) {
   let timer;
   const slow = new Promise((resolve) => {
     timer = setTimeout(() => resolve(null), SLOW_NETWORK_MS);
@@ -98,15 +131,7 @@ async function handleNavigation(request, network) {
     // Rede lenta: usa a cópia, se houver; sem cópia, continua esperando.
     return (await caches.match(request)) || (await network);
   } catch (_) {
-    return (
-      (await caches.match(request)) ||
-      (await caches.match('/offline.html')) ||
-      (await caches.match('/')) ||
-      new Response('Modo Offline — Abra o aplicativo conectado para sincronizar.', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      })
-    );
+    return offlineResponse(request, url);
   } finally {
     clearTimeout(timer);
   }
@@ -127,8 +152,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. HTML Page Navigations
-  if (request.mode === 'navigate') {
+  // 1. Páginas HTML: tanto a navegação completa quanto a troca de página feita pelo app
+  if (isPage(request, url)) {
     const network = fetch(request).then(async (response) => {
       if (response.ok) {
         const cache = await caches.open(CACHE_NAME);
@@ -138,7 +163,7 @@ self.addEventListener('fetch', (event) => {
       return response;
     });
     event.waitUntil(network.catch(() => {}));
-    event.respondWith(handleNavigation(request, network));
+    event.respondWith(settlePage(request, url, network));
     return;
   }
 
@@ -224,7 +249,7 @@ self.addEventListener('message', async (event) => {
   }
 
   if (data.type === 'FORCE_DOWNLOAD_ALL') {
-    await precacheList(CACHE_NAME, [...CORE_ASSETS, ...BUILD_ASSETS]);
+    await precacheList(CACHE_NAME, [...CORE_ASSETS, ...BUILD_PAGES, ...BUILD_ASSETS]);
     await precacheList(DATA_CACHE_NAME, BIBLE_DATA_ASSETS);
     event.source?.postMessage({
       type: 'FORCE_DOWNLOAD_SUCCESS',

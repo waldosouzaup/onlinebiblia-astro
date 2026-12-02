@@ -3,6 +3,7 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import Reader from "../../../../components/reader/Reader.astro";
 import { getAllEnglishChapterPaths } from "../../../../lib/bible.js";
 import { getReaderModel } from "../../../../lib/reader-model.js";
+import { stringsFor } from "../../../../lib/reader-strings.js";
 
 export async function getStaticPaths() {
   return getAllEnglishChapterPaths();
@@ -74,7 +75,7 @@ const chapterSchema = {
 ---
 
 <BaseLayout
-  title={`${book.name} ${chapter} — Holy Bible (NIV) | Online Bible`}
+  title={stringsFor('en').pageTitle(book.name, chapter)}
   description={seoDescription}
   page="bible-en"
   isReadingPage={true}

@@ -890,8 +890,9 @@ dialog.support-modal[open] {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 36px;
   color: var(--accent-strong);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   transition: color .18s ease;
 }
@@ -901,16 +902,32 @@ dialog.support-modal[open] {
 .book-read-btn:hover {
   text-decoration: underline;
 }
+/* "Ver capítulos": botão com contorno, para não passar despercebido ao lado de "Ler Cap. 1". */
 .book-chapters-link {
   position: relative;
   z-index: 2;
-  color: var(--muted);
-  font-size: 10px;
-  transition: color .18s ease;
-}
-.book-chapters-link:hover {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  border-radius: 8px;
+  background: var(--surface-soft);
   color: var(--ink-strong);
-  text-decoration: underline;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color .18s ease, border-color .18s ease, transform var(--dur-press) var(--ease-out);
+}
+.book-chapters-link:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .book-chapters-link:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+}
+@media (pointer: coarse) {
+  .book-read-btn,
+  .book-chapters-link { min-height: 44px; }
 }
 
 /* Book Detail Page */
@@ -1292,35 +1309,6 @@ dialog.support-modal[open] {
   justify-content: center;
 }
 
-/* Footer Install Button */
-.pwa-footer-install-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--surface-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  color: var(--ink-strong);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .18s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-.pwa-footer-install-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-strong);
-  transform: translateY(-1px);
-}
-.pwa-footer-install-btn[hidden] {
-  display: none !important;
-}
-.pwa-install-icon {
-  font-size: 14px;
-}
-
 /* Offline Status Badge / Button */
 .pwa-offline-status-btn {
   display: inline-flex;
@@ -1525,7 +1513,6 @@ dialog.support-modal[open] {
 .footer-tagline,
 .footer-copy,
 .pwa-header-install-text,
-.pwa-footer-install-btn,
 .pwa-offline-status-btn,
 .support-project-btn { font-size: 12px; }
 @media (max-width: 780px) {

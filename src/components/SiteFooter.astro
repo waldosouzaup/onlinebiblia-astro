@@ -4,7 +4,6 @@ const isEn = lang === 'en';
 const t = isEn
   ? {
       tagline: 'A quiet place to be with the Word.',
-      install: 'Install the app',
       offlineTitle: 'Tap to check or download the whole Bible for offline reading',
       offline: 'Check offline reading',
       support: 'Support the project',
@@ -27,7 +26,6 @@ const t = isEn
     }
   : {
       tagline: 'Um lugar tranquilo para estar com a Palavra.',
-      install: 'Instalar App no Celular',
       offlineTitle: 'Toque para verificar ou baixar toda a Bíblia para ler sem internet',
       offline: 'Verificar leitura offline',
       support: 'Apoiar o projeto',
@@ -56,16 +54,6 @@ const t = isEn
 
     <div class="footer-actions-group">
       <div class="footer-pwa-wrapper">
-        <button
-          type="button"
-          class="pwa-footer-install-btn"
-          data-pwa-install
-          hidden
-        >
-          <span class="pwa-install-icon" aria-hidden="true">📲</span>
-          <span>{t.install}</span>
-        </button>
-
         <button
           type="button"
           class="pwa-offline-status-btn"
